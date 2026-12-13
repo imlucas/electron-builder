@@ -1,4 +1,4 @@
-# Throwaway: checks on a macOS runner for the mac zip "store-asar" layout. Not part of the pull request.
+# Throwaway: runs the tests of mac.differentialPackage "store-asar" on a macOS runner. Not part of the pull request.
 name: mac-zip-store-asar-test
 on:
   push:
@@ -10,53 +10,91 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  launch-services:
-    name: Does LaunchServices notice an update whose bundle is dated 1980?
+  mac:
+    name: store-asar zip on macOS (unit, pack, LaunchServices, Squirrel.Mac update)
     runs-on: macos-26
-    timeout-minutes: 20
-    env:
-      V: "42.4.0"
+    timeout-minutes: 90
     steps:
-      - name: Tools
-        run: |
-          brew install sevenzip >/dev/null
-          7zz | head -2
-          sw_vers; uname -m
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Two ad-hoc signed versions of Electron.app, zipped with zeroed timestamps
+      - name: Setup Tests
+        uses: $/.github/actions/pretest
+        with:
+          cache-path: ~/Library/Caches/electron
+          cache-key: v-42.4.0-macos-electron
+          reset-vitest-smart-cache: "true"
+
+      - name: Unit and pack tests (zip layout, ditto, codesign --verify --deep --strict)
+        run: pnpm ci:test
+        env:
+          TEST_FILES: archiveUtilTest,macZipStoreAsarTest,macArchive
+
+      # Two versions of an ad-hoc signed app, zipped by archive() with fixedTimestamps and the bundle entry dated by
+      # setZipEntryTime as ArchiveTarget does (and, as a control, without that date), installed over each other the way
+      # Squirrel.Mac replaces a bundle (rename): does LaunchServices register the new version?
+      - name: LaunchServices notices the update
+        if: ${{ !cancelled() }}
         run: |
-          mkdir -p "$RUNNER_TEMP/w" && cd "$RUNNER_TEMP/w"
-          curl -fsSL -o electron.zip "https://github.com/electron/electron/releases/download/v$V/electron-v$V-darwin-arm64.zip"
+          set -euo pipefail
+          W="$RUNNER_TEMP/ls"; mkdir -p "$W"; cd "$W"
+          curl -fsSL -o electron.zip "https://github.com/electron/electron/releases/download/v42.4.0/electron-v42.4.0-darwin-arm64.zip"
           mkdir src && ditto -x -k electron.zip src
-          codesign -dv src/Electron.app 2>&1 | grep -E "Authority|TeamIdentifier|Signature" || true
-          spctl --assess --type execute -vv src/Electron.app 2>&1 || true
-          for v in 1.0.0 2.0.0; do
-            mkdir "v$v" && cp -R src/Electron.app "v$v/LsProbe.app"
-            plutil -replace CFBundleShortVersionString -string "$v" "v$v/LsProbe.app/Contents/Info.plist"
-            plutil -replace CFBundleVersion -string "$v" "v$v/LsProbe.app/Contents/Info.plist"
-            plutil -replace CFBundleIdentifier -string "org.example.lsprobe" "v$v/LsProbe.app/Contents/Info.plist"
-            codesign --force --deep -s - "v$v/LsProbe.app"
-            (cd "v$v" && 7zz a -tzip -bso0 -bsp0 -mx=7 -mtc=off -mtm=off -mm=Deflate -mcu -snl "../v$v.zip" LsProbe.app)
-            mkdir "x$v" && ditto -x -k "v$v.zip" "x$v"
-            echo "v$v after ditto: root $(stat -f '%Sm' "x$v/LsProbe.app") | Contents $(stat -f '%Sm' "x$v/LsProbe.app/Contents") | Info.plist $(stat -f '%Sm' "x$v/LsProbe.app/Contents/Info.plist")"
-            codesign --verify --deep --strict --verbose=2 "x$v/LsProbe.app"
-          done
-
-      - name: Install 1.0.0, launch, replace with 2.0.0 the way Squirrel.Mac does (rename), launch
-        run: |
-          cd "$RUNNER_TEMP/w"
-          LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
-          dir="$HOME/Applications/LsProbe"; mkdir -p "$dir"; app="$dir/LsProbe.app"
-          show() {
-            echo "--- $1: bundle mtime $(stat -f '%Sm' "$app"), Info.plist says $(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
-            "$LSREGISTER" -dump | grep -n "LsProbe.app" | head -5 || true
-            "$LSREGISTER" -dump | awk -v p="$app" 'index($0, p) && /^path:/ {f=1} f {print} f && /^-----/ {exit}' | grep -E "^(path|name|version|bundle version|mod date|reg date|identifier|displayName|versionString|bundleVersion):" || true
-            osascript -e "version of application \"$app\"" 2>&1 || true
+          PROBE="$GITHUB_WORKSPACE/packages/app-builder-lib/zip-probe.mjs"
+          cat > "$PROBE" <<'JS'
+          import { archive, setZipEntryTime } from "./dist/targets/archive.js"
+          import { stat } from "node:fs/promises"
+          const [, , out, app, dated] = process.argv
+          await archive("zip", out, app, { fixedTimestamps: true, preserveSymlinks: true, storedPaths: ["Contents/Resources/default_app.asar"] })
+          if (dated === "dated") {
+            await setZipEntryTime(out, "LsProbe.app/", (await stat(app)).mtime)
           }
-          mv x1.0.0/LsProbe.app "$app"
-          open -g "$app"; sleep 10; show "1.0.0 launched"
-          pkill -f "$app/Contents/MacOS" || true; sleep 3
-          mv "$app" "$dir/old.app"; mv x2.0.0/LsProbe.app "$app"; rm -rf "$dir/old.app"
-          show "2.0.0 moved into place, not launched"
-          open -g "$app"; sleep 10; show "2.0.0 launched"
-          pkill -f "$app/Contents/MacOS" || true
+          JS
+          LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+          registered() {
+            "$LSREGISTER" -dump | awk -v p="$1" '/^path:/ {f = index($0, p) > 0} f && /^versionString:/ {print $2; exit}'
+          }
+          fail=0
+          for mode in dated undated; do
+            dir="$HOME/Applications/LsProbe-$mode"; mkdir -p "$dir"; app="$dir/LsProbe.app"
+            for v in 1.0.0 2.0.0; do
+              mkdir -p "$mode/v$v" && cp -R src/Electron.app "$mode/v$v/LsProbe.app"
+              plutil -replace CFBundleShortVersionString -string "$v" "$mode/v$v/LsProbe.app/Contents/Info.plist"
+              plutil -replace CFBundleVersion -string "$v" "$mode/v$v/LsProbe.app/Contents/Info.plist"
+              plutil -replace CFBundleIdentifier -string "org.example.lsprobe.$mode" "$mode/v$v/LsProbe.app/Contents/Info.plist"
+              codesign --force --deep -s - "$mode/v$v/LsProbe.app" 2>/dev/null
+              node "$PROBE" "$W/$mode-$v.zip" "$W/$mode/v$v/LsProbe.app" "$mode"
+              mkdir -p "$mode/x$v" && ditto -x -k "$mode-$v.zip" "$mode/x$v"
+              codesign --verify --deep --strict "$mode/x$v/LsProbe.app"
+              echo "$mode $v unpacked: bundle $(stat -f '%Sm' "$mode/x$v/LsProbe.app") | Contents $(stat -f '%Sm' "$mode/x$v/LsProbe.app/Contents") | asar $(stat -f '%Sm' "$mode/x$v/LsProbe.app/Contents/Resources/default_app.asar")"
+              sleep 3
+            done
+            mv "$mode/x1.0.0/LsProbe.app" "$app"
+            open -g "$app"; sleep 10
+            echo "$mode: LaunchServices has $(registered "$app") after launching 1.0.0"
+            pkill -f "$app/Contents/MacOS" || true; sleep 3
+            mv "$app" "$dir/old.app"; mv "$mode/x2.0.0/LsProbe.app" "$app"; rm -rf "$dir/old.app"
+            open -g "$app"; sleep 10
+            now="$(registered "$app")"
+            echo "$mode: LaunchServices has $now after replacing the bundle with 2.0.0 and launching it"
+            pkill -f "$app/Contents/MacOS" || true
+            if [ "$mode" = dated ] && [ "$now" != "2.0.0" ]; then fail=1; fi
+          done
+          rm -f "$PROBE"
+          exit $fail
+
+      # A full install → launch → update cycle with the real Squirrel.Mac: the key rotation case installs 1.0.2, whose zip
+      # is built with mac.differentialPackage "store-asar"
+      - name: Squirrel.Mac installs a store-asar zip
+        if: ${{ !cancelled() }}
+        run: pnpm ci:test
+        env:
+          TEST_FILES: blackboxUpdateArm64
+
+      # Not a test of the pull request: what a one-line release downloads with each layout, ad-hoc signed
+      - name: Measure
+        if: ${{ !cancelled() }}
+        run: pnpm ci:test
+        env:
+          TEST_FILES: tmpMeasureTest
