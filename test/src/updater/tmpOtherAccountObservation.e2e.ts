@@ -39,7 +39,9 @@ function run(file: string, args: Array<string>, timeout = 5 * 60 * 1000): string
 }
 
 function ps(script: string, timeout = 5 * 60 * 1000): string {
-  return run("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script], timeout)
+  // as runPowerShell in windowsSignedFixture.ts: the Security module by its path, and a failed statement ends the script
+  const full = `$ErrorActionPreference = 'Stop'; Import-Module "$PSHOME\\Modules\\Microsoft.PowerShell.Security"; ${script}`
+  return run("powershell.exe", ["-NoProfile", "-NonInteractive", "-InputFormat", "None", "-EncodedCommand", Buffer.from(full, "utf16le").toString("base64")], timeout)
 }
 
 function listDir(label: string, dir: string): void {

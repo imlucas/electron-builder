@@ -248,6 +248,8 @@ jobs:
           New-Item -ItemType Directory -Force -Path "$env:LOCALAPPDATA\IsolatedStorage" | Out-Null
 
       - name: Run shard
+        # TEMPORARY (tmp/ci-updater-e2e-per-machine only, never merged): passed in run 49079992897; this run is the observation alone
+        if: false
         run: pnpm ci:test
         env:
           # TEMPORARY (tmp/ci-updater-e2e-per-machine only, never merged): the new Windows cases, against the committed snapshots
