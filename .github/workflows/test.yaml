@@ -733,8 +733,6 @@ jobs:
     name: Defender scan of NSIS installers (default and 64 KiB blocks)
     runs-on: windows-latest
     timeout-minutes: 60
-    env:
-      WORK: ${{ runner.temp }}\av
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -750,6 +748,8 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          $env:WORK = "$env:RUNNER_TEMP\av"
+          "WORK=$env:WORK" >> $env:GITHUB_ENV
           New-Item -ItemType Directory -Force $env:WORK | Out-Null
           $proj = "$env:WORK\app"
           Copy-Item -Recurse test\fixtures\test-app-one $proj
