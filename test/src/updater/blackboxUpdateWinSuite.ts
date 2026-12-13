@@ -117,9 +117,10 @@ async function spawnSiblingProcess(vm: ParallelsVmManager | undefined, appExeNam
   }
 }
 
+// TEMPORARY (tmp/ci-nsis-block-size only): every other case is skipped
 export function registerBlackboxWinTests(toolsets: Required<Pick<ToolsetConfig, "winCodeSign" | "nsis" | "wine">>): void {
   describe.heavy("windows", optionsForFlakyE2E, () => {
-    test("nsis", optionsForFlakyE2E, async (context: TestContext) => {
+    test.skip("nsis", optionsForFlakyE2E, async (context: TestContext) => {
       const vm = await windowsVmPromise
       if (process.platform !== "win32" && vm == null) {
         context.skip()
@@ -133,7 +134,7 @@ export function registerBlackboxWinTests(toolsets: Required<Pick<ToolsetConfig, 
     // The test spawns "TestApp-helper.exe" (copied from cmd.exe) before triggering the
     // auto-update install cycle.  If the false-positive process detection were still present
     // the installer would block on the dialog and the test would time out.
-    test("nsis - installer succeeds with sibling process running", optionsForFlakyE2E, async (context: TestContext) => {
+    test.skip("nsis - installer succeeds with sibling process running", optionsForFlakyE2E, async (context: TestContext) => {
       const vm = await windowsVmPromise
       if (process.platform !== "win32" && vm == null) {
         context.skip()
@@ -152,7 +153,7 @@ export function registerBlackboxWinTests(toolsets: Required<Pick<ToolsetConfig, 
     // (verified by probing that the old version is still installed) — then a relaunch with
     // autoInstallEvent: "onNextLaunch" installs the pending update automatically at startup
     // (NSIS per-user installs support the automatic path) and the new version is verified.
-    test("nsis - install on next launch", optionsForFlakyE2E, async (context: TestContext) => {
+    test.skip("nsis - install on next launch", optionsForFlakyE2E, async (context: TestContext) => {
       const vm = await windowsVmPromise
       if (process.platform !== "win32" && vm == null) {
         context.skip()
@@ -165,8 +166,7 @@ export function registerBlackboxWinTests(toolsets: Required<Pick<ToolsetConfig, 
     // Both versions are built with it, so the installed app also updates differentially between two such packages, the
     // updated app launches, and the cleanup uninstalls it. The toolsets take no part in the block size, except that the
     // decoder ships with NSIS: once per NSIS version.
-    // TEMPORARY (tmp/ci-nsis-block-size only): .only
-    test.only("nsis - 64 KiB LZMA2 blocks in the app package", optionsForFlakyE2E, async (context: TestContext) => {
+    test("nsis - 64 KiB LZMA2 blocks in the app package", optionsForFlakyE2E, async (context: TestContext) => {
       const vm = await windowsVmPromise
       if (process.platform !== "win32" && vm == null) {
         context.skip()
@@ -179,7 +179,7 @@ export function registerBlackboxWinTests(toolsets: Required<Pick<ToolsetConfig, 
     // electron-builder extracts from the installer must carry the patch, or it fails its own integrity check ("Installer
     // integrity check has failed") instead of uninstalling. The test app's own build/icon.ico is the installer icon (and, by
     // default, also the uninstaller icon), so the other tests here never have differing icons.
-    test.ifEnv(isLatestToolsetExceptNsis(toolsets))("nsis - uninstaller icon differs from installer icon", optionsForFlakyE2E, async (context: TestContext) => {
+    test.skip("nsis - uninstaller icon differs from installer icon", optionsForFlakyE2E, async (context: TestContext) => {
       if (process.platform !== "win32") {
         context.skip()
       }
@@ -207,7 +207,7 @@ export function registerBlackboxWinTests(toolsets: Required<Pick<ToolsetConfig, 
 
     // Ed25519-signed latest.yml (runtime-generated key): the installed app verifies the manifest before updating.
     // Gated to the latest toolset combination only — the toolsets do not take part in manifest signing.
-    test.ifEnv(isLatestToolset(toolsets))("nsis - signed update manifest", optionsForFlakyE2E, async (context: TestContext) => {
+    test.skip("nsis - signed update manifest", optionsForFlakyE2E, async (context: TestContext) => {
       const vm = await windowsVmPromise
       if (process.platform !== "win32" && vm == null) {
         context.skip()
@@ -216,7 +216,7 @@ export function registerBlackboxWinTests(toolsets: Required<Pick<ToolsetConfig, 
     })
 
     // Key rotation A → [A, B] → B over three builds, including manifests the installed app must refuse.
-    test.ifEnv(isLatestToolset(toolsets))("nsis - key rotation", optionsForFlakyMultiHopE2E, async (context: TestContext) => {
+    test.skip("nsis - key rotation", optionsForFlakyMultiHopE2E, async (context: TestContext) => {
       const vm = await windowsVmPromise
       if (process.platform !== "win32" && vm == null) {
         context.skip()
@@ -226,7 +226,7 @@ export function registerBlackboxWinTests(toolsets: Required<Pick<ToolsetConfig, 
 
     // An app on electron-updater 6 updates to this build, then twice more with this repository's updater. Gated to the latest
     // toolset combination only — the toolsets do not take part in what the updater reads.
-    test.ifEnv(isLatestToolset(toolsets))("nsis - update from electron-updater 6", optionsForFlakyMultiHopE2E, async (context: TestContext) => {
+    test.skip("nsis - update from electron-updater 6", optionsForFlakyMultiHopE2E, async (context: TestContext) => {
       const vm = await windowsVmPromise
       if (process.platform !== "win32" && vm == null) {
         context.skip()
@@ -236,7 +236,7 @@ export function registerBlackboxWinTests(toolsets: Required<Pick<ToolsetConfig, 
 
     // A queued update damaged on disk is refused at the next launch, the installed version keeps running, and the next check
     // installs the update. Changes the queued file on this machine, so native Windows only.
-    test.ifEnv(isLatestToolset(toolsets))("nsis - corrupted pending update", optionsForFlakyE2E, async (context: TestContext) => {
+    test.skip("nsis - corrupted pending update", optionsForFlakyE2E, async (context: TestContext) => {
       if (process.platform !== "win32") {
         context.skip()
       }
@@ -247,7 +247,7 @@ export function registerBlackboxWinTests(toolsets: Required<Pick<ToolsetConfig, 
     // Requires native Windows AND the RUN_PER_MACHINE_UPDATE_TEST=true env var because the
     // detached NSIS update installer needs to write to C:\Program Files, which requires UAC
     // elevation that most CI runners cannot provide reliably without a pre-elevated session.
-    test.ifEnv(process.env.RUN_PER_MACHINE_UPDATE_TEST === "true")("nsis - per-machine full update cycle", optionsForFlakyE2E, async (context: TestContext) => {
+    test.skip("nsis - per-machine full update cycle", optionsForFlakyE2E, async (context: TestContext) => {
       if (process.platform !== "win32") {
         context.skip()
       }
@@ -272,7 +272,7 @@ export function registerBlackboxWinTests(toolsets: Required<Pick<ToolsetConfig, 
     // We bypass the full auto-update cycle here because the detached update installer
     // does not survive parent-process exit in Session 0; the initial install is sufficient
     // to exercise the INSTALL_MODE_PER_ALL_USERS FIND_PROCESS code path.
-    test("nsis - per-machine installer succeeds with sibling process running", optionsForFlakyE2E, async (context: TestContext) => {
+    test.skip("nsis - per-machine installer succeeds with sibling process running", optionsForFlakyE2E, async (context: TestContext) => {
       const vm = await windowsVmPromise
       if (vm == null) {
         context.skip()

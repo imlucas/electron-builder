@@ -731,6 +731,7 @@ jobs:
   # signature downloads leaves the runner.
   defender-nsis-block-size:
     name: Defender scan of NSIS installers (default and 64 KiB blocks)
+    if: false # passed in run 49081602740; not repeated for the blackbox rerun
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
