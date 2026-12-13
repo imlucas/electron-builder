@@ -165,7 +165,8 @@ export function registerBlackboxWinTests(toolsets: Required<Pick<ToolsetConfig, 
     // Both versions are built with it, so the installed app also updates differentially between two such packages, the
     // updated app launches, and the cleanup uninstalls it. The toolsets take no part in the block size, except that the
     // decoder ships with NSIS: once per NSIS version.
-    test.ifEnv(isLatestToolsetExceptNsis(toolsets))("nsis - 64 KiB LZMA2 blocks in the app package", optionsForFlakyE2E, async (context: TestContext) => {
+    // TEMPORARY (tmp/ci-nsis-block-size only): .only
+    test.only("nsis - 64 KiB LZMA2 blocks in the app package", optionsForFlakyE2E, async (context: TestContext) => {
       const vm = await windowsVmPromise
       if (process.platform !== "win32" && vm == null) {
         context.skip()

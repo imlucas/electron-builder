@@ -44,6 +44,7 @@ env:
 
 jobs:
   check-if-docker-build:
+    if: false # TEMPORARY (tmp/ci-nsis-block-size only)
     name: Check for Docker image changes
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -124,6 +125,8 @@ jobs:
           # Extract individual platform arrays
           LINUX_SHARDS=$(echo "$SHARD_JSON" | jq -c '.linux')
           WINDOWS_SHARDS=$(echo "$SHARD_JSON" | jq -c '.win32')
+          # TEMPORARY (tmp/ci-nsis-block-size only): the Windows job runs two TEST_FILES files, which plan one shard
+          WINDOWS_SHARDS='[0]'
           MACOS_SHARDS=$(echo "$SHARD_JSON" | jq -c '.darwin')
 
           # Set outputs
@@ -144,10 +147,7 @@ jobs:
   test-linux:
     name: Test Linux (Shard ${{ matrix.shard }})
     needs: [check-if-docker-build, run-docker-build, validate-and-shard]
-    if: |
-      !cancelled() &&
-      needs.check-if-docker-build.result == 'success' &&
-      (needs.run-docker-build.result == 'success' || needs.run-docker-build.result == 'skipped')
+    if: false # TEMPORARY (tmp/ci-nsis-block-size only)
     strategy:
       fail-fast: false
       matrix:
@@ -252,6 +252,8 @@ jobs:
       - name: Run shard
         run: pnpm ci:test
         env:
+          # TEMPORARY (tmp/ci-nsis-block-size only): the newest toolsets with each NSIS version
+          TEST_FILES: blackboxWin__wcs-1.3.3__nsis-0.0.0__wine-0.0.0__e2e,blackboxWin__wcs-1.3.3__nsis-2.0.4__wine-0.0.0__e2e
           CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
           VITEST_SHARD_INDEX: ${{ matrix.shard }}
           VITEST_EXPECTED_SHARD_COUNT: ${{ strategy.job-total }}
@@ -265,6 +267,7 @@ jobs:
           name: ${{ matrix.platform }}-${{ matrix.shard }}
 
   test-macos:
+    if: false # TEMPORARY (tmp/ci-nsis-block-size only)
     name: Test macOS (Shard ${{ matrix.shard }})
     needs: validate-and-shard
     strategy:
@@ -348,10 +351,7 @@ jobs:
   test-updater:
     name: Test Updater
     needs: [check-if-docker-build, run-docker-build]
-    if: |
-      !cancelled() &&
-      needs.check-if-docker-build.result == 'success' &&
-      (needs.run-docker-build.result == 'success' || needs.run-docker-build.result == 'skipped')
+    if: false # TEMPORARY (tmp/ci-nsis-block-size only)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -429,6 +429,7 @@ jobs:
           name: updater
 
   test-snap:
+    if: false # TEMPORARY (tmp/ci-nsis-block-size only)
     name: Test Snap (${{ matrix.core }})
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -510,10 +511,7 @@ jobs:
   test-flatpak:
     name: Test Flatpak
     needs: [check-if-docker-build, run-docker-build]
-    if: |
-      !cancelled() &&
-      needs.check-if-docker-build.result == 'success' &&
-      (needs.run-docker-build.result == 'success' || needs.run-docker-build.result == 'skipped')
+    if: false # TEMPORARY (tmp/ci-nsis-block-size only)
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
@@ -603,6 +601,7 @@ jobs:
           name: flatpak
 
   test-e2e:
+    if: false # TEMPORARY (tmp/ci-nsis-block-size only)
     name: Test e2e Auto Updater Linux (${{ matrix.test_config.id }})
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -725,6 +724,182 @@ jobs:
         with:
           name: e2e-${{ matrix.test_config.id }}
 
+  # TEMPORARY (tmp/ci-nsis-block-size only, never merged): Microsoft Defender pass over NSIS installers of the repository's
+  # test-app-one fixture, built with the default block size and with nsis.differentialPackageBlockSize 64. Scans each
+  # installer, the app package embedded in it and the package's files, then installs the 64 KiB build with real-time
+  # protection on, scans the installed tree, launches the app and uninstalls it. Cloud protection stays off: nothing but
+  # signature downloads leaves the runner.
+  defender-nsis-block-size:
+    name: Defender scan of NSIS installers (default and 64 KiB blocks)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      WORK: ${{ runner.temp }}\av
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: $/.github/actions/pnpm
+
+      - name: Compile
+        run: pnpm compile
+        shell: bash
+
+      - name: Build the installers
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force $env:WORK | Out-Null
+          $proj = "$env:WORK\app"
+          Copy-Item -Recurse test\fixtures\test-app-one $proj
+          $pkg = Get-Content "$proj\package.json" -Raw | ConvertFrom-Json
+          $pkg.name = 'blocksizeapp'
+          $pkg.productName = 'BlockSizeApp'
+          $pkg.build.PSObject.Properties.Remove('compression')
+          $pkg | ConvertTo-Json -Depth 10 | Set-Content "$proj\package.json"
+          foreach ($layout in 'default', '64') {
+            $extra = @()
+            if ($layout -ne 'default') { $extra = @("-c.nsis.differentialPackageBlockSize=$layout") }
+            node packages\electron-builder\cli.js --projectDir $proj --win nsis --x64 --publish never "-c.directories.output=$env:WORK\dist-$layout" @extra
+            if ($LASTEXITCODE) { throw "electron-builder failed for $layout" }
+          }
+          Get-ChildItem "$env:WORK\dist-*\*.exe" | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
+
+      - name: Enable Defender and update signatures
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # GitHub-hosted images disable Defender and exclude C:\ and D:\, which also silences on-demand scans: undo that
+          $atp = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Advanced Threat Protection'
+          if (Test-Path $atp) { Set-ItemProperty $atp ForceDefenderPassiveMode 0 -Type DWord }
+          $pol = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender'
+          if (Test-Path $pol) {
+            'Real-Time Protection', 'Exclusions', 'Spynet', 'Scan' | ForEach-Object { Remove-Item -Recurse -Force (Join-Path $pol $_) -ErrorAction SilentlyContinue }
+            'DisableAntiSpyware', 'DisableAntiVirus', 'DisableRoutinelyTakingAction', 'ServiceKeepAlive' | ForEach-Object { Remove-ItemProperty $pol -Name $_ -ErrorAction SilentlyContinue }
+            gpupdate /target:computer /force | Out-Null
+          }
+          $p = Get-MpPreference
+          @($p.ExclusionPath) | Where-Object { $_ } | ForEach-Object { Remove-MpPreference -ExclusionPath $_ }
+          @($p.ExclusionProcess) | Where-Object { $_ } | ForEach-Object { Remove-MpPreference -ExclusionProcess $_ }
+          @($p.ExclusionExtension) | Where-Object { $_ } | ForEach-Object { Remove-MpPreference -ExclusionExtension $_ }
+          Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false `
+            -DisableScriptScanning $false -DisableArchiveScanning $false -PUAProtection Enabled -DisableCatchupQuickScan $true `
+            -MAPSReporting 0 -SubmitSamplesConsent 2
+          Start-Sleep 5
+          $s = Get-MpComputerStatus
+          for ($i = 0; $i -lt 12 -and -not ($s.RealTimeProtectionEnabled -and $s.BehaviorMonitorEnabled); $i++) {
+            Start-Sleep 5; Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false; $s = Get-MpComputerStatus
+          }
+          $p = Get-MpPreference
+          if ($p.DisableArchiveScanning -or @($p.ExclusionPath | Where-Object { $_ }).Count) {
+            throw "Defender would skip files: DisableArchiveScanning=$($p.DisableArchiveScanning) ExclusionPath=$($p.ExclusionPath -join ',')"
+          }
+          if ($s.AMRunningMode -ne 'Normal' -or -not $s.AntivirusEnabled -or -not $s.RealTimeProtectionEnabled) {
+            throw "Defender not active: AMRunningMode=$($s.AMRunningMode) AV=$($s.AntivirusEnabled) RTP=$($s.RealTimeProtectionEnabled) TamperProtected=$($s.IsTamperProtected)"
+          }
+          $mp = (Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" | Sort-Object FullName | Select-Object -Last 1).FullName
+          if (-not $mp) { $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
+          # Windows Update is blocked by policy on the image: the malware protection center, retried, then the offline package
+          $updated = $false
+          foreach ($i in 1..3) {
+            & $mp -SignatureUpdate -MMPC | Out-Host
+            if ($LASTEXITCODE -eq 0) { $updated = $true; break }
+            Start-Sleep 10
+          }
+          if (-not $updated) {
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/?LinkID=121721&arch=x64' -OutFile "$env:RUNNER_TEMP\mpam-fe.exe"
+            Start-Process "$env:RUNNER_TEMP\mpam-fe.exe" -Wait
+          }
+          $s = Get-MpComputerStatus
+          $s | Select-Object AMRunningMode, AntivirusEnabled, RealTimeProtectionEnabled, BehaviorMonitorEnabled, AMEngineVersion, AntivirusSignatureVersion, AntivirusSignatureLastUpdated, AntivirusSignatureAge | Format-List | Out-String | Write-Host
+          if ($s.AntivirusSignatureAge -gt 2) { throw "Defender signatures are $($s.AntivirusSignatureAge) days old after the update attempts" }
+          $global:LASTEXITCODE = 0
+          "AVSCAN_MPCMDRUN=$mp" >> $env:GITHUB_ENV
+          "AVSCAN_T0=$((Get-Date).ToUniversalTime().ToString('o'))" >> $env:GITHUB_ENV
+
+      - name: Static scans (installer, embedded app package, package files)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Scan([string]$phase, [string]$layout, [string]$target, $bytes) {
+            $sw = [Diagnostics.Stopwatch]::StartNew()
+            & $env:AVSCAN_MPCMDRUN -Scan -ScanType 3 -File $target -DisableRemediation | Out-Host
+            # 0 = no threats, 2 = threats found, anything else = scan error
+            [pscustomobject]@{ phase = $phase; layout = $layout; target = (Split-Path $target -Leaf); bytes = $bytes; mpcmdrunExit = $LASTEXITCODE; seconds = [int]$sw.Elapsed.TotalSeconds }
+          }
+          $rows = foreach ($layout in 'default', '64') {
+            $setup = Get-ChildItem "$env:WORK\dist-$layout\*Setup*.exe" | Select-Object -First 1
+            if (-not $setup) { throw "no installer for $layout" }
+            Scan 'installer' $layout $setup.FullName $setup.Length
+            $x = "$env:WORK\nsis-$layout"
+            7z x -y "-o$x" $setup.FullName | Out-Null
+            $pkg = Get-ChildItem -Recurse -File $x -Filter '*.7z' | Select-Object -First 1
+            if (-not $pkg) { throw "no app package found in the $layout installer" }
+            Scan 'embedded-package' $layout $pkg.FullName $pkg.Length
+            $px = "$env:WORK\pkg-$layout"
+            7z x -y "-o$px" $pkg.FullName | Out-Null
+            if ($LASTEXITCODE) { throw "7z could not extract the $layout app package" }
+            Scan "package-files ($((Get-ChildItem -Recurse -File $px).Count))" $layout $px ''
+          }
+          $rows | Export-Csv "$env:WORK\static.csv" -NoTypeInformation
+          $rows | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
+          $global:LASTEXITCODE = 0
+
+      - name: Install the 64 KiB build with real-time protection, scan, launch, uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-ChildItem "$env:WORK\dist-64\*Setup*.exe" | Select-Object -First 1
+          $p = Start-Process $setup.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode) { throw "installer exit code $($p.ExitCode)" }
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\blocksizeapp'
+          $exe = Join-Path $dir 'BlockSizeApp.exe'
+          if (-not (Test-Path $exe)) { Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs') | Out-Host; throw "$exe was not installed" }
+          # every installed file must be the file of the unpacked app the installer was built from
+          $src = "$env:WORK\dist-64\win-unpacked"
+          $bad = @(Get-ChildItem -Recurse -File $src | ForEach-Object {
+            $rel = $_.FullName.Substring($src.Length + 1)
+            $installed = Join-Path $dir $rel
+            if (-not (Test-Path -LiteralPath $installed)) { "missing $rel" }
+            elseif ((Get-FileHash -LiteralPath $installed).Hash -ne (Get-FileHash -LiteralPath $_.FullName).Hash) { "differs $rel" }
+          })
+          "installed files compared with win-unpacked: $((Get-ChildItem -Recurse -File $src).Count), problems: $($bad.Count)" | Write-Host
+          if ($bad.Count) { $bad | Select-Object -First 30 | Write-Host; throw 'the installed app does not match win-unpacked' }
+          & $env:AVSCAN_MPCMDRUN -Scan -ScanType 3 -File $dir -DisableRemediation | Out-Host
+          $treeExit = $LASTEXITCODE
+          $app = Start-Process $exe -PassThru
+          Start-Sleep 20
+          $alive = -not $app.HasExited
+          Get-Process -Name BlockSizeApp -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep 3
+          $un = Get-ChildItem "$dir\Uninstall*.exe" | Select-Object -First 1
+          $u = Start-Process $un.FullName -ArgumentList '/S', "_?=$dir" -Wait -PassThru
+          $row = [pscustomobject]@{ phase = 'install'; installerExit = $p.ExitCode; installedTreeExit = $treeExit; aliveAfter20s = $alive; uninstallerExit = $u.ExitCode; exeLeft = (Test-Path $exe) }
+          $row | Export-Csv "$env:WORK\install.csv" -NoTypeInformation
+          $row | Format-List | Out-String | Write-Host
+          if (-not $alive) { throw 'the installed app exited within 20 s' }
+          if ($u.ExitCode -or (Test-Path $exe)) { throw 'uninstall failed' }
+          $global:LASTEXITCODE = 0
+
+      - name: Report
+        if: always()
+        shell: pwsh
+        run: |
+          if (-not $env:AVSCAN_T0) { throw 'Defender was not enabled' }
+          $t0 = [datetime]::Parse($env:AVSCAN_T0).ToLocalTime()
+          $det = @(Get-MpThreatDetection -ErrorAction SilentlyContinue | Where-Object { $_.InitialDetectionTime -ge $t0 })
+          $ev = @(Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Windows Defender/Operational'; StartTime = $t0; Id = 1006, 1015, 1116, 1117, 1119, 1121, 1122 } -ErrorAction SilentlyContinue)
+          $names = @{}; Get-MpThreat -ErrorAction SilentlyContinue | ForEach-Object { $names[[string]$_.ThreatID] = $_.ThreatName }
+          $rows = @(Get-ChildItem "$env:WORK\*.csv" -ErrorAction SilentlyContinue | ForEach-Object { Import-Csv $_ })
+          $rows | Format-Table -AutoSize | Out-String -Width 220 | Write-Host
+          "Defender $((Get-MpComputerStatus).AntivirusSignatureVersion): detections=$($det.Count) events=$($ev.Count)" | Write-Host
+          foreach ($d in $det) { "DETECTION $($names[[string]$d.ThreatID]) ($($d.ThreatID)) in $($d.Resources -join ', ') by $($d.ProcessName)" | Write-Host }
+          foreach ($e in $ev) { "EVENT $($e.Id) $(($e.Message -split "`n")[0..6] -join ' ')" | Write-Host }
+          $errs = @($rows | Where-Object { ($_.mpcmdrunExit -and $_.mpcmdrunExit -ne '0') -or ($_.installedTreeExit -and $_.installedTreeExit -ne '0') })
+          if ($rows.Count -lt 7) { throw "expected 6 static rows and 1 install row, got $($rows.Count)" }
+          if ($det.Count -or @($ev | Where-Object Id -in 1006, 1116).Count -or $errs.Count) { throw "Defender: $($det.Count) detection(s), $($errs.Count) scan row(s) with a non-zero exit" }
+
   # -------------------------
   # Merge Smart Cache Artifacts
   # -------------------------
@@ -732,7 +907,7 @@ jobs:
   merge-smart-cache:
     name: Merge smart cache and test reports
     needs: [test-linux, test-windows, test-macos, test-e2e, test-updater, test-snap, test-flatpak]
-    if: "!cancelled()"
+    if: false # TEMPORARY (tmp/ci-nsis-block-size only)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
