@@ -250,15 +250,22 @@ jobs:
       - name: Run shard
         run: pnpm ci:test
         env:
-          # TEMPORARY (tmp/ci-updater-e2e-per-machine only, never merged): the new Windows cases and the account observation;
-          # UPDATE_SNAPSHOT writes the snapshots of their builds, which the next step prints
-          TEST_FILES: blackboxNsisPerMachine,blackboxNsisDowngrade,tmpOtherAccountObservation
-          UPDATE_SNAPSHOT: "true"
+          # TEMPORARY (tmp/ci-updater-e2e-per-machine only, never merged): the new Windows cases, against the committed snapshots
+          TEST_FILES: blackboxNsisPerMachine,blackboxNsisDowngrade
           CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
           VITEST_SHARD_INDEX: ${{ matrix.shard }}
           VITEST_EXPECTED_SHARD_COUNT: ${{ strategy.job-total }}
           VITEST_SMART_CACHE_SOURCE: ${{ needs.validate-and-shard.outputs.smart-cache-source }}
           VITEST_SMART_CACHE_FILE: ${{ github.workspace }}\test\vitest-scripts\vitest-config\_vitest-smart-cache.json
+
+      # TEMPORARY (tmp/ci-updater-e2e-per-machine only, never merged): the account observation, whose builds have no committed snapshot
+      - name: Run account observation
+        if: always()
+        run: pnpm ci:test
+        env:
+          TEST_FILES: tmpOtherAccountObservation
+          UPDATE_SNAPSHOT: "true"
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
 
       # TEMPORARY (tmp/ci-updater-e2e-per-machine only, never merged)
       - name: Print snapshots and observation log

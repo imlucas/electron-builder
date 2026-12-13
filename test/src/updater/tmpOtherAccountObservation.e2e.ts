@@ -30,7 +30,10 @@ function note(message: string): void {
 }
 
 function run(file: string, args: Array<string>, timeout = 5 * 60 * 1000): string {
-  const result = spawnSync(file, args, { encoding: "utf8", timeout, windowsHide: true })
+  // without the PSModulePath of the PowerShell 7 that started the job, Windows PowerShell loads its own modules
+  const env = { ...process.env }
+  delete env.PSModulePath
+  const result = spawnSync(file, args, { encoding: "utf8", timeout, windowsHide: true, env })
   const text = `exit=${result.status}${result.error ? ` error=${result.error.message}` : ""}\n${result.stdout ?? ""}${result.stderr ?? ""}`.trim()
   return text
 }
@@ -87,8 +90,8 @@ describe.heavy.ifWindows("observation", optionsForFlakyE2E, () => {
     const outDirs: Array<ApplicationUpdatePaths> = []
     await doBuild(expect, outDirs, "nsis", Arch.x64, tmpDir, true, { toolsets, nsis: { perMachine: true } }, [OLD_VERSION_NUMBER, NEW_VERSION_NUMBER])
 
-    // upper, lower, digit and symbol: meets the default complexity policy; generated at runtime and never printed
-    const password = `Eb1!${randomBytes(12).toString("hex")}`
+    // upper, lower, digit and symbol: meets the default complexity policy, 14 characters (net user asks for confirmation above that); generated at runtime and never printed
+    const password = `Eb1!${randomBytes(5).toString("hex")}`
     note(`net user /add: ${run("net", ["user", USER, password, "/add"])}`)
     try {
       await withEmptyUpdaterCaches(async () => {
