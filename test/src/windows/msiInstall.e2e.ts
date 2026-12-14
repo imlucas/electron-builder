@@ -6,14 +6,14 @@
 
 import { hashFile } from "builder-util-runtime"
 import { Arch, Platform } from "electron-builder"
-import { existsSync } from "fs"
+import { existsSync, readFileSync } from "fs"
 import { move } from "fs-extra"
 import { readdir } from "fs/promises"
 import { homedir } from "os"
 import * as path from "path"
 import { TmpDir } from "temp-file"
 import { ExpectStatic } from "vitest"
-import { describeMsiexecResult, queryMsiUninstallEntries, runMsiexec, uninstallMsiProducts } from "../helpers/msiexec"
+import { decodeMsiLog, describeMsiexecResult, queryMsiUninstallEntries, runMsiexec, uninstallMsiProducts } from "../helpers/msiexec"
 import { app, EXTENDED_TIMEOUT } from "../helpers/packTester"
 
 // a retry builds again, so one is enough to get past a busy Windows Installer service without doubling the time of a real failure
@@ -119,7 +119,16 @@ async function buildMsi(expect: ExpectStatic, tmpDir: TmpDir, product: MsiProduc
 
 /** Runs msiexec with its verbose log in the temp dir of the test, and fails with the tail of that log unless it exits with 0. */
 async function msiexec(expect: ExpectStatic, tmpDir: TmpDir, step: string, args: ReadonlyArray<string>): Promise<void> {
-  const result = await runMsiexec(args, await tmpDir.getTempFile({ prefix: step, suffix: ".log" }))
+  const logFile = await tmpDir.getTempFile({ prefix: step, suffix: ".log" })
+  const result = await runMsiexec(args, logFile)
+  // TEMPORARY (tmp/ci-msi-install-e2e only): which install context Windows Installer chose
+  try {
+    const text = decodeMsiLog(readFileSync(logFile))
+    const lines = text.split(/\r?\n/).filter(it => /Property\(.\): (ALLUSERS|MSIINSTALLPERUSER|Privileged|AdminUser|APPLICATIONFOLDER|MsiRunningElevated|LogonUser|ProgramMenuFolder)\b|per-machine|per-user|assignment mode|Machine policy|running elevated/i.test(it))
+    console.log(`MSICTX ${step} ${args.join(" ")}\n` + lines.slice(0, 40).join("\n"))
+  } catch (e: any) {
+    console.log(`MSICTX ${step} log unreadable: ${e.message}`)
+  }
   expect(result.code, await describeMsiexecResult(result)).toBe(0)
 }
 
