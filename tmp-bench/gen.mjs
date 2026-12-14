@@ -21,4 +21,4 @@ for (let i = 0; i < 400; i++) {
 }
 fs.writeFileSync(path.join(out, "index.js"), `const { app, BrowserWindow } = require("electron")\napp.whenReady().then(() => { new BrowserWindow().loadURL("about:blank") })\n`)
 fs.writeFileSync(path.join(out, "package.json"), JSON.stringify({ name: "blockbench", productName: "BlockBench", version, description: "bench", author: "bench", main: "index.js",
-  build: { appId: "org.example.blockbench", electronVersion: "42.4.0", nativeModules: { npmRebuild: false }, publish: { provider: "generic", url: "https://example.invalid/updates" } } }, null, 2))
+  build: { appId: "org.example.blockbench", electronVersion: "42.4.0", nativeModules: { npmRebuild: false }, win: { verifyUpdateCodeSignature: false }, publish: { provider: "generic", url: "https://example.invalid/updates" } } }, null, 2))
