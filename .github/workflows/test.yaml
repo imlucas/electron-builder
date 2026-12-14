@@ -5,6 +5,7 @@ on:
     branches:
       - master
       - release/v*
+      - tmp/ci-msi-remember-dir # TEMPORARY
   pull_request:
   workflow_dispatch:
     inputs:
@@ -44,6 +45,7 @@ env:
 
 jobs:
   check-if-docker-build:
+    if: false # TEMPORARY (tmp/ci-msi-remember-dir only)
     name: Check for Docker image changes
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -124,6 +126,8 @@ jobs:
           # Extract individual platform arrays
           LINUX_SHARDS=$(echo "$SHARD_JSON" | jq -c '.linux')
           WINDOWS_SHARDS=$(echo "$SHARD_JSON" | jq -c '.win32')
+          # TEMPORARY (tmp/ci-msi-remember-dir only): the Windows job runs two TEST_FILES files, which plan one shard
+          WINDOWS_SHARDS='[0]'
           MACOS_SHARDS=$(echo "$SHARD_JSON" | jq -c '.darwin')
 
           # Set outputs
@@ -144,10 +148,7 @@ jobs:
   test-linux:
     name: Test Linux (Shard ${{ matrix.shard }})
     needs: [check-if-docker-build, run-docker-build, validate-and-shard]
-    if: |
-      !cancelled() &&
-      needs.check-if-docker-build.result == 'success' &&
-      (needs.run-docker-build.result == 'success' || needs.run-docker-build.result == 'skipped')
+    if: false # TEMPORARY (tmp/ci-msi-remember-dir only)
     strategy:
       fail-fast: false
       matrix:
@@ -252,6 +253,8 @@ jobs:
       - name: Run shard
         run: pnpm ci:test
         env:
+          # TEMPORARY (tmp/ci-msi-remember-dir only): only the MSI install tests
+          TEST_FILES: msiInstall,msiexecHelperTest,msiProjectTest,msiTest
           CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
           VITEST_SHARD_INDEX: ${{ matrix.shard }}
           VITEST_EXPECTED_SHARD_COUNT: ${{ strategy.job-total }}
@@ -265,6 +268,7 @@ jobs:
           name: ${{ matrix.platform }}-${{ matrix.shard }}
 
   test-macos:
+    if: false # TEMPORARY (tmp/ci-msi-remember-dir only)
     name: Test macOS (Shard ${{ matrix.shard }})
     needs: validate-and-shard
     strategy:
@@ -348,10 +352,7 @@ jobs:
   test-updater:
     name: Test Updater
     needs: [check-if-docker-build, run-docker-build]
-    if: |
-      !cancelled() &&
-      needs.check-if-docker-build.result == 'success' &&
-      (needs.run-docker-build.result == 'success' || needs.run-docker-build.result == 'skipped')
+    if: false # TEMPORARY (tmp/ci-msi-remember-dir only)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -429,6 +430,7 @@ jobs:
           name: updater
 
   test-snap:
+    if: false # TEMPORARY (tmp/ci-msi-remember-dir only)
     name: Test Snap (${{ matrix.core }})
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -510,10 +512,7 @@ jobs:
   test-flatpak:
     name: Test Flatpak
     needs: [check-if-docker-build, run-docker-build]
-    if: |
-      !cancelled() &&
-      needs.check-if-docker-build.result == 'success' &&
-      (needs.run-docker-build.result == 'success' || needs.run-docker-build.result == 'skipped')
+    if: false # TEMPORARY (tmp/ci-msi-remember-dir only)
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
@@ -603,6 +602,7 @@ jobs:
           name: flatpak
 
   test-e2e:
+    if: false # TEMPORARY (tmp/ci-msi-remember-dir only)
     name: Test e2e Auto Updater Linux (${{ matrix.test_config.id }})
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -732,7 +732,7 @@ jobs:
   merge-smart-cache:
     name: Merge smart cache and test reports
     needs: [test-linux, test-windows, test-macos, test-e2e, test-updater, test-snap, test-flatpak]
-    if: "!cancelled()"
+    if: false # TEMPORARY (tmp/ci-msi-remember-dir only)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
