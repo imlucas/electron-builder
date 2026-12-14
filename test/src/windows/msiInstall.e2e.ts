@@ -124,7 +124,13 @@ async function msiexec(expect: ExpectStatic, tmpDir: TmpDir, step: string, args:
   // TEMPORARY (tmp/ci-msi-install-e2e only): which install context Windows Installer chose
   try {
     const text = decodeMsiLog(readFileSync(logFile))
-    const lines = text.split(/\r?\n/).filter(it => /Property\(.\): (ALLUSERS|MSIINSTALLPERUSER|Privileged|AdminUser|APPLICATIONFOLDER|MsiRunningElevated|LogonUser|ProgramMenuFolder)\b|per-machine|per-user|assignment mode|Machine policy|running elevated/i.test(it))
+    const lines = text
+      .split(/\r?\n/)
+      .filter(it =>
+        /Property\(.\): (ALLUSERS|MSIINSTALLPERUSER|Privileged|AdminUser|APPLICATIONFOLDER|MsiRunningElevated|LogonUser|ProgramMenuFolder)\b|per-machine|per-user|assignment mode|Machine policy|running elevated/i.test(
+          it
+        )
+      )
     console.log(`MSICTX ${step} ${args.join(" ")}\n` + lines.slice(0, 40).join("\n"))
   } catch (e: any) {
     console.log(`MSICTX ${step} log unreadable: ${e.message}`)
