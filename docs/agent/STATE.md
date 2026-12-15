@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-15T17:37Z
+- Last updated: 2026-12-15T17:51Z
 - Upstream: `electron-userland/electron-builder`, master at `aa0c76f78` (#10410)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -82,6 +82,10 @@ These are the owner's rules. They hold until the owner changes them.
   (outside the session's scope), while the fork was reachable with push access. Upstream must be a source of the session.
 - Scheduled tasks created from a session do not inherit its repositories, and the tools that create or update a task have
   no repository setting.
+- A session started by a scheduled task (tested twice on 2026-12-15, no source repository, runs about 8 seconds) found
+  neither a create-session tool nor the tool that updates a scheduled task, so it could not start a child session with
+  upstream as source. It did report a push-notification tool. Whether the missing tools are never offered to such sessions
+  or were only not connected yet is not established.
 - Upstream CI on fork PRs: the `Test`, `Semantic Versioning enforcer` and `Pull Request Labeler` workflows sit at
   `action_required` until a maintainer approves the run. No upstream test results exist for any PR below.
 
