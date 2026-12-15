@@ -3,8 +3,8 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-15T18:44Z
-- Upstream: `electron-userland/electron-builder`, master at `aa0c76f78` (#10410)
+- Last updated: 2026-12-15T18:48Z
+- Upstream: `electron-userland/electron-builder`, master at `2f77f5519` (#10751)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
 Verify heads on GitHub before relying on them.
@@ -94,7 +94,12 @@ These are the owner's rules. They hold until the owner changes them.
 ## Pull requests
 
 All are open against upstream `master` unless noted, with no reviews, no review threads and no human comments other than the
-owner's own, as of the last update. All merge cleanly with master `aa0c76f78`.
+owner's own, as of the last update. All merge cleanly with master `2f77f5519`.
+
+Master `2f77f5519` (#10751, 2026-12-15) is a breaking updater change: it removes `UpdateCheckResult.versionInfo` and
+`BaseUpdater.quitAndInstallCalled`. No PR diff below uses either. It shares files with #10732, #10739 and #10740 (migration
+docs) and #10733 (`AppUpdater.ts`); none has been compiled or tested against it yet. The prototype branch for #10750 also
+edits `test/src/updater/installOnNextLaunchTest.ts`, which that commit changed.
 
 "Being worked on by" is `nobody` unless a session is actively changing that branch.
 
