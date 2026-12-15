@@ -3,8 +3,8 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-15T19:47Z
-- Upstream: `electron-userland/electron-builder`, master at `2f77f5519` (#10751)
+- Last updated: 2026-12-15T20:48Z
+- Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
 Verify heads on GitHub before relying on them.
@@ -95,7 +95,8 @@ These are the owner's rules. They hold until the owner changes them.
 ## Pull requests
 
 All are open against upstream `master` unless noted, with no reviews, no review threads and no human comments other than the
-owner's own, as of the last update. All merge cleanly with master `2f77f5519`.
+owner's own, as of the last update. All merge cleanly with master `d8a892a97`. Master after `2f77f5519` added #10753 (toolsets docs) and #10752 (Windows
+manifest `requestedExecutionLevel`); they share only `website/docs/migration/v27-build-changes.md` with #10732 and #10743.
 
 Master `2f77f5519` (#10751, 2026-12-15) is a breaking updater change: it removes `UpdateCheckResult.versionInfo` and
 `BaseUpdater.quitAndInstallCalled`. No PR diff below uses either. It shares files with #10732, #10739 and #10740 (migration
