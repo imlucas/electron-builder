@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-15T21:07Z
+- Last updated: 2026-12-15T21:11Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -100,8 +100,7 @@ manifest `requestedExecutionLevel`); they share only `website/docs/migration/v27
 
 Master `2f77f5519` (#10751, 2026-12-15) is a breaking updater change: it removes `UpdateCheckResult.versionInfo` and
 `BaseUpdater.quitAndInstallCalled`. No PR diff below uses either. It shares files with #10732, #10739 and #10740 (migration
-docs) and #10733 (`AppUpdater.ts`); none has been compiled or tested against it yet. The prototype branch for #10750 also
-edits `test/src/updater/installOnNextLaunchTest.ts`, which that commit changed.
+docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were merged with it and tested on 2026-12-15.
 
 "Being worked on by" is `nobody` unless a session is actively changing that branch.
 
@@ -124,14 +123,15 @@ edits `test/src/updater/installOnNextLaunchTest.ts`, which that commit changed.
 
 ### #10733 — `blockmap/write-blockmap-sha512`
 
-- Head: `91a9f321e`
+- Head: `626bf90af` (merge of master `d8a892a97`, pushed 2026-12-15; 379 tests in nine updater and block-map test files
+  pass after it, `pnpm ci:validate` passes)
 - Status: draft
 - Waiting on: the maintainer's answer to the owner's comment of 2026-12-12 about how to refresh snapshot-wide changes. 60
   snapshot files are refreshed on the branch. One Linux shard failed on the fork in `files.e2e` "extraResources on Windows";
   unknown whether flaky.
 - Next action: whichever of #10733 and #10744 merges second needs a snapshot refresh. Checked 2026-12-15: merged locally
   with master `9aa5f2d03`, compiles, 261 unit tests pass; Windows and macOS end-to-end suites not run against the new master.
-- Being worked on by: being worked on by session_01TELpfLzvh9uXe12FzdpzGJ (merging master `d8a892a97`), 2026-12-15T21:07Z
+- Being worked on by: nobody (2026-12-15T21:11Z)
 
 ### #10734 — `asar/waste-warnings`
 
@@ -175,19 +175,21 @@ edits `test/src/updater/installOnNextLaunchTest.ts`, which that commit changed.
 
 ### #10739 — `fix/mac-updater-unwritable-install`
 
-- Head: `91fb3a23c` (merge of master `9aa5f2d03` into `efbac78e8`, pushed 2026-12-15)
+- Head: `4f27b22a7` (merge of master `d8a892a97`, pushed 2026-12-15, on top of the earlier merge `91fb3a23c`)
 - Status: ready for review
 - Waiting on: maintainer review; changeset level (minor or major) is left to the maintainer.
 - Mac run, done 2026-12-15 (Apple silicon, macOS 26, at `efbac78e8`, app in a read-only folder, the
   `SquirrelMacEnableDirectContentsWrite` user default set for the app): on Electron 43.9.2 the update installed only with
   elevation (updated app owned by root; the setting had no effect); on Electron 44.12.2 it installed with no elevation and
   the app stayed owned by the user. This confirms the Electron 44 gate. The prompt on 43 was not watched on screen.
-- Merge notes: `packages/electron-updater/src/index.ts` keeps the `MacInstallAccess` export and takes `NoOpLogger` from
+- Second merge (master `d8a892a97`, including #10751) was clean: 232 tests in eight updater test files pass after it,
+  `pnpm ci:validate` passes. Description updated to match.
+- Merge notes (first merge): `packages/electron-updater/src/index.ts` keeps the `MacInstallAccess` export and takes `NoOpLogger` from
   `./util.js`; `website/docs/migration/v26-to-v27.md` keeps master's update-file-type entries and the branch's macOS
   read-only-volume entries. After the merge: compiles, 114 tests pass in six updater test files, `pnpm ci:validate` exits 0.
 - Description: updated 2026-12-15 with a "Merged with master" section and an "Electron 43 versus 44 on a real Mac" section.
 - Next action: none until review.
-- Being worked on by: being worked on by session_01TELpfLzvh9uXe12FzdpzGJ (merging master `d8a892a97`), 2026-12-15T21:07Z
+- Being worked on by: nobody (2026-12-15T21:11Z)
 - Notification path tested 2026-12-15 with two test payloads (no real activity), handled by two short-lived sessions
   about 19:10Z to 19:30Z: head still `91fb3a23c`, no reviews or human comments, Socket Security checks green, `faraday/cage`
   in progress (as since 2026-12-14), upstream workflows at `action_required`. Nothing to do.
@@ -259,12 +261,13 @@ edits `test/src/updater/installOnNextLaunchTest.ts`, which that commit changed.
 ### #10750 — Let an app ask electron-updater whether a Windows (NSIS) update needs an administrator
 
 - Status: open, no replies
-- Fork branch: `feat/nsis-updater-install-access` at `9c83bd5eb`, two commits on upstream master `9aa5f2d03`. No PR is open.
+- Fork branch: `feat/nsis-updater-install-access` at `29e0f0ec9` (master `d8a892a97` merged in 2026-12-15; 268 tests in
+  six files pass, `pnpm ci:validate` passes). No PR is open.
 - Waiting on: the maintainer's answer.
 - Next action: open a PR only if the maintainer welcomes the direction and the owner agrees. The prototype has never run on
   Windows; its tests mock file-system refusals. `autoUpdater instanceof NsisUpdater` is false on master, so its docs use
   `process.platform === "win32"`; #10739 adds the fix, so align the two once it lands.
-- Being worked on by: being worked on by session_01TELpfLzvh9uXe12FzdpzGJ (merging master `d8a892a97`), 2026-12-15T21:07Z
+- Being worked on by: nobody (2026-12-15T21:11Z)
 
 ## Open work, in order
 
@@ -301,6 +304,8 @@ second user's actual update was not observed.
   other jobs, sets one Windows shard and takes `TEST_FILES`.
 - A fork clone made with `--depth 1` needs `git fetch --depth=60` of a branch and of upstream master before a merge finds
   its base.
+- After a merge, run `pnpm compile` before `pnpm ci:validate`; without it the type-check step fails with `TS6310`
+  ("Referenced project ... may not disable emit").
 - Known unrelated failure: on macOS 26 the `pkg scripts` test in `macArchive.e2e` fails on any branch (new files get a
   `com.apple.provenance` attribute and the pkg payload listing gains `._` entries). CI is unaffected.
 - Facts learned the hard way: a per-user MSI registers its Uninstall entry in HKLM; `mac.mergeASARs` became
