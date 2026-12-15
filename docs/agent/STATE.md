@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-15T17:05Z
+- Last updated: 2026-12-15T16:39Z
 - Upstream: `electron-userland/electron-builder`, master at `aa0c76f78` (#10410)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -70,8 +70,9 @@ These are the owner's rules. They hold until the owner changes them.
   repository-scoped (403 "Resource not accessible by integration").
 - So PR activity is polled: an hourly scheduled check reads state, head, mergeability, check-runs, workflow runs, comments,
   reviews and review threads for every PR below, both issues and master, and reports only changes.
-- Upstream writes (description edits, comments) are untested from a session that holds both repositories. Do not test with a
-  throwaway post; try on the first real description update and report the exact error if refused.
+- Upstream writes: editing the description of one of the owner's own PRs works from a session that holds both repositories
+  (`gh api -X PATCH repos/{owner}/{repo}/pulls/{n} -F body=@file`, accepted on #10739 on 2026-12-15). Comments, replies and
+  state changes are untested; do not test them with a throwaway post.
 - Upstream CI on fork PRs: the `Test`, `Semantic Versioning enforcer` and `Pull Request Labeler` workflows sit at
   `action_required` until a maintainer approves the run. No upstream test results exist for any PR below.
 
@@ -159,6 +160,7 @@ owner's own, as of the last update. All merge cleanly with master `aa0c76f78`.
 - Merge notes: `packages/electron-updater/src/index.ts` keeps the `MacInstallAccess` export and takes `NoOpLogger` from
   `./util.js`; `website/docs/migration/v26-to-v27.md` keeps master's update-file-type entries and the branch's macOS
   read-only-volume entries. After the merge: compiles, 114 tests pass in six updater test files, `pnpm ci:validate` exits 0.
+- Description: updated 2026-12-15 with a "Merged with master" section that matches the merge above.
 - Next action: the Electron 43 versus 44 update run on the owner's Mac (the owner must be present; details are in the
   owner's handoff document, not here). Then replace "verified from source only" in the PR description with the result.
 - Being worked on by: nobody (2026-12-15T15:55Z)
