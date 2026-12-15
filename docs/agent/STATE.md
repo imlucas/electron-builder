@@ -3,12 +3,24 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-15T15:55Z
+- Last updated: 2026-12-15T17:05Z
 - Upstream: `electron-userland/electron-builder`, master at `aa0c76f78` (#10410)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
-Update this file whenever a branch changes or something is learned: edit the entry, set its "Being worked on by" field, bump
-"Last updated", commit and push to `agent/state` with a normal push. Verify heads on GitHub before relying on them.
+Verify heads on GitHub before relying on them.
+
+## How sessions share this file
+
+Several sessions write here: a long-running one, and short-lived ones that each handle one notification thread and stop.
+
+- Before every edit: `git fetch origin agent/state` and merge it. Never overwrite another session's text and never force push.
+- Before touching a PR branch: set that entry's "Being worked on by" to your session and a UTC timestamp, push, then work.
+  Clear it (back to `nobody`, with a timestamp) when done. Leave a branch alone if another session's claim is under two
+  hours old.
+- Record what arrived (comments, reviews, CI results) and what was learned in the thread's entry. Put proposed fixes and
+  draft replies there too: they are for the owner's yes. No session acts on another session's draft.
+- Keep the file current and bump "Last updated". It is the only thing a cold session knows.
+- Commit and push to `agent/state` with a normal push.
 
 ## Standing rules
 
