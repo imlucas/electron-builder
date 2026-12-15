@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-15T20:48Z
+- Last updated: 2026-12-15T21:07Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -131,7 +131,7 @@ edits `test/src/updater/installOnNextLaunchTest.ts`, which that commit changed.
   unknown whether flaky.
 - Next action: whichever of #10733 and #10744 merges second needs a snapshot refresh. Checked 2026-12-15: merged locally
   with master `9aa5f2d03`, compiles, 261 unit tests pass; Windows and macOS end-to-end suites not run against the new master.
-- Being worked on by: nobody (2026-12-15T15:55Z)
+- Being worked on by: being worked on by session_01TELpfLzvh9uXe12FzdpzGJ (merging master `d8a892a97`), 2026-12-15T21:07Z
 
 ### #10734 — `asar/waste-warnings`
 
@@ -187,7 +187,7 @@ edits `test/src/updater/installOnNextLaunchTest.ts`, which that commit changed.
   read-only-volume entries. After the merge: compiles, 114 tests pass in six updater test files, `pnpm ci:validate` exits 0.
 - Description: updated 2026-12-15 with a "Merged with master" section and an "Electron 43 versus 44 on a real Mac" section.
 - Next action: none until review.
-- Being worked on by: nobody (2026-12-15T17:37Z)
+- Being worked on by: being worked on by session_01TELpfLzvh9uXe12FzdpzGJ (merging master `d8a892a97`), 2026-12-15T21:07Z
 - Notification path tested 2026-12-15 with two test payloads (no real activity), handled by two short-lived sessions
   about 19:10Z to 19:30Z: head still `91fb3a23c`, no reviews or human comments, Socket Security checks green, `faraday/cage`
   in progress (as since 2026-12-14), upstream workflows at `action_required`. Nothing to do.
@@ -264,7 +264,7 @@ edits `test/src/updater/installOnNextLaunchTest.ts`, which that commit changed.
 - Next action: open a PR only if the maintainer welcomes the direction and the owner agrees. The prototype has never run on
   Windows; its tests mock file-system refusals. `autoUpdater instanceof NsisUpdater` is false on master, so its docs use
   `process.platform === "win32"`; #10739 adds the fix, so align the two once it lands.
-- Being worked on by: nobody (2026-12-15T15:55Z)
+- Being worked on by: being worked on by session_01TELpfLzvh9uXe12FzdpzGJ (merging master `d8a892a97`), 2026-12-15T21:07Z
 
 ## Open work, in order
 
