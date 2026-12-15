@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-15T19:35Z
+- Last updated: 2026-12-15T19:47Z
 - Upstream: `electron-userland/electron-builder`, master at `2f77f5519` (#10751)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -85,9 +85,10 @@ These are the owner's rules. They hold until the owner changes them.
 - A session started by a scheduled task (tested three times on 2026-12-15, the last with a 90-second wait, no source
   repository) had neither a create-session tool nor the tool that updates a scheduled task, so it cannot start a child
   session with upstream as source. It did report a push-notification tool.
-- Notification routing, set up 2026-12-15: a scheduled task delivers each notification into the long-running session that
-  holds both repositories; that session starts one short-lived child per thread with upstream as its source. The children
-  follow the rules in this file.
+- Notification routing, decided 2026-12-15: a scheduled task delivers each notification into the long-running session
+  that holds both repositories, and that session handles the thread itself. Child sessions were tried and dropped: a
+  child's permission mode cannot be more permissive than its parent's, so it stopped at the prompt for attaching the fork
+  until someone approved it, and a cloud session's permission mode cannot be changed by a setting.
 - Upstream CI on fork PRs: the `Test`, `Semantic Versioning enforcer` and `Pull Request Labeler` workflows sit at
   `action_required` until a maintainer approves the run. No upstream test results exist for any PR below.
 
@@ -186,13 +187,9 @@ edits `test/src/updater/installOnNextLaunchTest.ts`, which that commit changed.
 - Description: updated 2026-12-15 with a "Merged with master" section and an "Electron 43 versus 44 on a real Mac" section.
 - Next action: none until review.
 - Being worked on by: nobody (2026-12-15T17:37Z)
-- Notification 2026-12-15 (second dispatcher test payload, no real activity): checked at about 19:10Z. Head still
-  `91fb3a23c`, open, not draft, mergeable (state `unstable`). No reviews, review comments or review threads; the only
-  comment is changeset-bot's. Check-runs: two Socket Security checks succeeded; a `faraday/cage` check was in progress
-  (not seen in earlier entries; no result yet). Upstream workflows still at `action_required`. Nothing to do.
-- Notification 2026-12-15 (another dispatcher test payload, no real activity), handled by a different session at about
-  19:35Z: same findings. Head `91fb3a23c`, no reviews or human comments, `faraday/cage` still in progress, upstream
-  workflows at `action_required`. Nothing to do.
+- Notification path tested 2026-12-15 with two test payloads (no real activity), handled by two short-lived sessions
+  about 19:10Z to 19:30Z: head still `91fb3a23c`, no reviews or human comments, Socket Security checks green, `faraday/cage`
+  in progress (as since 2026-12-14), upstream workflows at `action_required`. Nothing to do.
 
 ### #10740 — `fix/nsis-silent-per-machine-elevation`
 
