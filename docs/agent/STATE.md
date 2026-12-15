@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-15T18:48Z
+- Last updated: 2026-12-15T19:10Z
 - Upstream: `electron-userland/electron-builder`, master at `2f77f5519` (#10751)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -186,6 +186,10 @@ edits `test/src/updater/installOnNextLaunchTest.ts`, which that commit changed.
 - Description: updated 2026-12-15 with a "Merged with master" section and an "Electron 43 versus 44 on a real Mac" section.
 - Next action: none until review.
 - Being worked on by: nobody (2026-12-15T17:37Z)
+- Notification 2026-12-15 (second dispatcher test payload, no real activity): checked at about 19:10Z. Head still
+  `91fb3a23c`, open, not draft, mergeable (state `unstable`). No reviews, review comments or review threads; the only
+  comment is changeset-bot's. Check-runs: two Socket Security checks succeeded; a `faraday/cage` check was in progress
+  (not seen in earlier entries; no result yet). Upstream workflows still at `action_required`. Nothing to do.
 
 ### #10740 — `fix/nsis-silent-per-machine-elevation`
 
