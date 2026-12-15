@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-15T17:09Z
+- Last updated: 2026-12-15T17:37Z
 - Upstream: `electron-userland/electron-builder`, master at `aa0c76f78` (#10410)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -78,6 +78,10 @@ These are the owner's rules. They hold until the owner changes them.
 - Upstream writes: editing the description of one of the owner's own PRs works from a session that holds both repositories
   (`gh api -X PATCH repos/{owner}/{repo}/pulls/{n} -F body=@file`, accepted on #10739 on 2026-12-15). Comments, replies and
   state changes are untested; do not test them with a throwaway post.
+- A session whose only source is the fork cannot read upstream: tested 2026-12-15, `gh api` on an upstream PR returned 403
+  (outside the session's scope), while the fork was reachable with push access. Upstream must be a source of the session.
+- Scheduled tasks created from a session do not inherit its repositories, and the tools that create or update a task have
+  no repository setting.
 - Upstream CI on fork PRs: the `Test`, `Semantic Versioning enforcer` and `Pull Request Labeler` workflows sit at
   `action_required` until a maintainer approves the run. No upstream test results exist for any PR below.
 
@@ -160,15 +164,17 @@ owner's own, as of the last update. All merge cleanly with master `aa0c76f78`.
 
 - Head: `91fb3a23c` (merge of master `9aa5f2d03` into `efbac78e8`, pushed 2026-12-15)
 - Status: ready for review
-- Waiting on: maintainer review; changeset level (minor or major) is left to the maintainer. Electron 43 versus 44 behaviour
-  is verified from source only.
+- Waiting on: maintainer review; changeset level (minor or major) is left to the maintainer.
+- Mac run, done 2026-12-15 (Apple silicon, macOS 26, at `efbac78e8`, app in a read-only folder, the
+  `SquirrelMacEnableDirectContentsWrite` user default set for the app): on Electron 43.9.2 the update installed only with
+  elevation (updated app owned by root; the setting had no effect); on Electron 44.12.2 it installed with no elevation and
+  the app stayed owned by the user. This confirms the Electron 44 gate. The prompt on 43 was not watched on screen.
 - Merge notes: `packages/electron-updater/src/index.ts` keeps the `MacInstallAccess` export and takes `NoOpLogger` from
   `./util.js`; `website/docs/migration/v26-to-v27.md` keeps master's update-file-type entries and the branch's macOS
   read-only-volume entries. After the merge: compiles, 114 tests pass in six updater test files, `pnpm ci:validate` exits 0.
-- Description: updated 2026-12-15 with a "Merged with master" section that matches the merge above.
-- Next action: the Electron 43 versus 44 update run on the owner's Mac (the owner must be present; details are in the
-  owner's handoff document, not here). Then replace "verified from source only" in the PR description with the result.
-- Being worked on by: nobody (2026-12-15T15:55Z)
+- Description: updated 2026-12-15 with a "Merged with master" section and an "Electron 43 versus 44 on a real Mac" section.
+- Next action: none until review.
+- Being worked on by: nobody (2026-12-15T17:37Z)
 
 ### #10740 — `fix/nsis-silent-per-machine-elevation`
 
@@ -248,7 +254,7 @@ owner's own, as of the last update. All merge cleanly with master `aa0c76f78`.
 
 1. Reply to the maintainer about the review round of 2026-12-14 (owner sends it; it should ask for a review of #10746 and
    for the upstream workflow runs to be approved).
-2. #10739: the Mac run, then the description update.
+2. #10739: the Mac run and the description update are done (2026-12-15).
 3. #10740: the Windows run by the owner; confirm or reverse the exit-740 choice.
 4. After merges: docs edits in #10736 and #10737 (after #10739) and #10741 (after #10740); the figures in #10742; mark
    #10746 ready (after #10735 and #10738); snapshot refresh for the second of #10733 and #10744.
