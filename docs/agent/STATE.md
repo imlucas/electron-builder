@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T14:45Z
+- Last updated: 2026-12-16T14:47Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -192,6 +192,11 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
 - Waiting on: maintainer review.
 - Next action: two macOS sentences become wrong once #10739 merges; edit them then.
 - Being worked on by: nobody (2026-12-15T15:55Z)
+- Notification 2026-12-16 (handled about 14:47Z, local run): "checks failed on fc59443 (Validate pull request title)". It
+  is the cancelled superseded duplicate (run 03:01:35Z, cancelled 03:01:36Z); its rerun (03:01:38Z) succeeded. Head
+  unchanged at `fc59443c9`. Of 51 check-runs every other one passed (all `Test` shards, `Test Updater`, `Test Flatpak`,
+  snap, the Linux updater e2e jobs) except `run-docker-build` (skipped) and `faraday/cage` (in progress since
+  2026-12-14). No reviews, no review comments, only the changeset-bot comment. Nothing to do.
 
 ### #10737 — `docs/mac-pkg-mdm-deployment`
 
