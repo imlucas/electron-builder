@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T13:40Z
+- Last updated: 2026-12-16T13:42Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -225,6 +225,11 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
 - Next action: its warning box must change once #10740 merges. Master `aa0c76f78` (#10410) also edited
   `website/docs/nsis.md`; it merges cleanly, but the two edits have not been read side by side.
 - Being worked on by: nobody (2026-12-15T15:55Z)
+- Notification 2026-12-16 (handled about 13:40Z): "checks failed on 3f6f3bd (Validate pull request title)". It is the
+  cancelled superseded duplicate (run started 03:05:02Z); its rerun (03:05:06Z) succeeded. Head unchanged at `3f6f3bdab`.
+  Every other check on the head passed, including all `Test` shards, `Test Updater`, Snap, Flatpak and the Linux updater
+  e2e jobs; only `faraday/cage` is still in progress (since 2026-12-14). No reviews, no review comments, no human comments
+  (only changeset-bot's "No Changeset found" of 2026-12-13, expected for a docs PR). Nothing to do.
 
 ### #10742 — `docs/blockmap-measurements-compat`
 
