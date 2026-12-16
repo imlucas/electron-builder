@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T18:05Z
+- Last updated: 2026-12-16T19:40Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -350,7 +350,10 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
   `WIX_UPGRADE_DETECTED`, commit `3f3378922`); leave as known limits (a) the assisted installer's directory page showing
   the default folder when the scope page switches to "everyone", and (b) a per-user upgrade on a machine that also has a
   per-machine install reading HKLM first. Do not change these without asking.
-- Being worked on by: session_01TELpfLzvh9uXe12FzdpzGJ (agent fleet working #10759 on this branch), 2026-12-16T17:27Z
+- 2026-12-16 fleet work for #10759: commits `3f3378922` (upgrade-only rule) and `a58f23e97` (e2e checks the install
+  directory; assisted scope limit documented). Windows fork CI passed. Verified ready, but stays a draft until #10735 and
+  #10738 merge.
+- Being worked on by: nobody (2026-12-16T19:40Z)
 
 ### Closed
 
@@ -390,6 +393,26 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
   context). An investigation found no sound cheap guard: a full check needs a native custom action
   (`MsiEnumRelatedProducts`); a registry launch condition built on #10759's values misses installs run as SYSTEM and
   the assisted scope page; a build-time warning would fire on nearly every build, since `perMachine: false` is the default.
+
+## Fleet PRs opened 2026-12-16
+
+Opened as drafts by an agent fleet for the owner's issues #10759 to #10767, each implemented, adversarially reviewed,
+fixed and verified. All are drafts; the stacked ones stay drafts until their parents merge.
+
+| PR | Issue | Branch | Base | Head | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| #10770 | #10760 | `test/msi-repair-installdir` | master, stacked on #10735 and #10738 | `0d32c974e` | ready; Windows fork CI passed (repair test pins the condition, mutation run fails as expected) |
+| #10772 | #10761 | `test/msi-system-install` | master, stacked on #10738 | `e5000ebfd` | ready; Windows fork CI passed |
+| #10773 | #10762 | `backport/v26-msi-installdir` | release/v26 | `608517549` | not ready: backports #10735 before it merges; no build warning for the behavior change |
+| #10774 | #10765 | `fix/msi-arm64-legacy-toolset` | master | `e99cf3b56` | not ready: review fixes exist only as local commit `10dbb7e`; JSDoc and scheme still describe the x64 fallback |
+| #10775 | #10765 | `fix/v26-msi-arm64-warning` | release/v26 | `b674a9e70` | not ready: warns where the issue asks to fail; open scope question |
+| #10776 | #10767 | `docs/msi-installlocation-detection` | master, stacked on #10746 | `ce5f3b09d` | ready (docs only) |
+
+Not opened: #10763 (no work done) and #10764 (finished locally as `7b33e27` + `ad48434` in a worktree, not pushed). Both
+agents, and the #10762 and #10765 fixers, refused to push because they read a status question from the owner as their
+instruction. #10766 was closed by the owner as a documented limit.
+
+Known nits on all fleet PRs: the descriptions end with a different footer than the session instructions require.
 
 ## Asks to the maintainer
 
