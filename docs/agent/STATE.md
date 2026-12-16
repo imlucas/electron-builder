@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T14:45Z
+- Last updated: 2026-12-16T14:46Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -200,6 +200,11 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
 - Waiting on: maintainer review. Website not built.
 - Next action: same dependency on #10739 as #10736.
 - Being worked on by: nobody (2026-12-15T15:55Z)
+- Notification 2026-12-16 (local run, handled about 14:46Z): "checks failed on 997e136 (Validate pull request title)". It
+  is the cancelled superseded duplicate (run started 03:02:01Z); its rerun (03:02:05Z) succeeded. Head unchanged at
+  `997e1365a`. Every other check on the head passed (all `Test` shards, `Test Updater`, `Test Flatpak`, Snap, the Linux
+  updater e2e jobs) except `run-docker-build` (skipped) and `faraday/cage` (in progress since 2026-12-14, hence
+  mergeable_state `unstable`). No reviews, no review comments, only changeset-bot's comment of 2026-12-13. Nothing to do.
 
 ### #10738 — `test/msi-install-e2e`
 
