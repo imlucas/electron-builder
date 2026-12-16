@@ -167,6 +167,14 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
   (`expected true to be false` at line 89), 1 of 552 tests. This PR does not touch that test or the lock code, so it is
   most likely a timing flake on the Windows runner; not a fix under the standing exception. Next: ask for a re-run.
 - Being worked on by: nobody (2026-12-15T15:55Z)
+- Notification 2026-12-16 (handled about 14:46Z by a local run): "checks failed on ae33678 (Test Windows (Shard 1),
+  Validate pull request title)". Nothing new. Head unchanged at `ae3367809`. The `Test Windows (Shard 1)` failure (job
+  153116513711, 03:27Z) is the one recorded above: the job log shows the same assertion at `crossProcessLockTest.ts:89`.
+  The PR's 8 files (the unused-app-files warning, its options, scheme, docs, changeset, test and snapshot) do not include
+  the lock code or its test, so it is not a fix under the standing exception. "Validate pull request title" is the
+  cancelled duplicate (03:00:37Z); its rerun (03:00:41Z) succeeded. Every other check passed except `run-docker-build`
+  (skipped) and `faraday/cage` (in progress since 2026-12-14). No reviews, no review comments, only the changeset-bot
+  comment. Still waiting on the re-run request in "Open work" item 6, which the owner sends in the chat.
 
 ### #10735 — `fix/msi-installdir-property` (urgent)
 
@@ -205,6 +213,11 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
 - Waiting on: maintainer review. Website not built.
 - Next action: same dependency on #10739 as #10736.
 - Being worked on by: nobody (2026-12-15T15:55Z)
+- Notification 2026-12-16 (local run, handled about 14:46Z): "checks failed on 997e136 (Validate pull request title)". It
+  is the cancelled superseded duplicate (run started 03:02:01Z); its rerun (03:02:05Z) succeeded. Head unchanged at
+  `997e1365a`. Every other check on the head passed (all `Test` shards, `Test Updater`, `Test Flatpak`, Snap, the Linux
+  updater e2e jobs) except `run-docker-build` (skipped) and `faraday/cage` (in progress since 2026-12-14, hence
+  mergeable_state `unstable`). No reviews, no review comments, only changeset-bot's comment of 2026-12-13. Nothing to do.
 
 ### #10738 — `test/msi-install-e2e`
 
