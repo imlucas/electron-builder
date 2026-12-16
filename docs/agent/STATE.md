@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T17:27Z
+- Last updated: 2026-12-16T18:05Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -346,6 +346,10 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
   changeset, and a new Windows e2e case in `msiInstall.e2e.ts` with its snapshot). Per #10759, the project tests and
   `typecheck:test` pass on Windows 11; the new e2e case has not run yet. The push reset upstream CI: `Test` is back at
   `action_required` and needs the maintainer's approval again.
+- Owner's decision 2026-12-16 on the #10759 work: keep the upgrade-only rule (the remembered directory is read only when
+  `WIX_UPGRADE_DETECTED`, commit `3f3378922`); leave as known limits (a) the assisted installer's directory page showing
+  the default folder when the scope page switches to "everyone", and (b) a per-user upgrade on a machine that also has a
+  per-machine install reading HKLM first. Do not change these without asking.
 - Being worked on by: session_01TELpfLzvh9uXe12FzdpzGJ (agent fleet working #10759 on this branch), 2026-12-16T17:27Z
 
 ### Closed
