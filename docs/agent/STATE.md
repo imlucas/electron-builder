@@ -384,6 +384,13 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
 - Waiting on: the new Windows e2e case running once (needs an elevated session), then the maintainer.
 - Being worked on by: nobody (2026-12-16T16:49Z)
 
+### #10766 — per-machine and per-user installs of the same MSI product (closed)
+
+- Closed by the owner as not planned on 2026-12-16: a documented limit (msi.md says upgrades stay within one installation
+  context). An investigation found no sound cheap guard: a full check needs a native custom action
+  (`MsiEnumRelatedProducts`); a registry launch condition built on #10759's values misses installs run as SYSTEM and
+  the assisted scope page; a build-time warning would fire on nearly every build, since `perMachine: false` is the default.
+
 ## Asks to the maintainer
 
 The owner sent the review-round reply on 2026-12-16 through the chat channel outside GitHub, as an attached Markdown file
