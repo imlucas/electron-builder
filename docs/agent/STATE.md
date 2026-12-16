@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T02:04Z
+- Last updated: 2026-12-16T03:48Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -90,8 +90,11 @@ These are the owner's rules. They hold until the owner changes them.
   that holds both repositories, and that session handles the thread itself. Child sessions were tried and dropped: a
   child's permission mode cannot be more permissive than its parent's, so it stopped at the prompt for attaching the fork
   until someone approved it, and a cloud session's permission mode cannot be changed by a setting.
-- Upstream CI on fork PRs: the `Test`, `Semantic Versioning enforcer` and `Pull Request Labeler` workflows sit at
-  `action_required` until a maintainer approves the run. No upstream test results exist for any PR below.
+- Upstream CI on fork PRs: the `Test`, `Semantic Versioning enforcer` and `Pull Request Labeler` workflows wait at
+  `action_required` until a maintainer approves the run. The maintainer approved them on 14 of the 15 PRs on 2026-12-16
+  (not #10744). Results: `Test` passed on 12, failed on #10734 (one Windows timing test, see there), still running on #10743.
+  A cancelled "Validate pull request title" check on most PRs is a superseded duplicate run; its rerun succeeded.
+  Approval is likely needed again after each new push to a PR branch.
 
 ## Pull requests
 
@@ -141,6 +144,10 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
 - Status: ready for review
 - Waiting on: maintainer review. Open question: whether the warning should cover runtime packages' own source maps.
 - Next action: none until review.
+- Upstream CI 2026-12-16 (first approved run, head `ae3367809`): `Test` failed in one job, `Test Windows (Shard 1)`:
+  `test/src/crossProcessLockTest.ts:81` "a holder whose thread is blocked in a long synchronous step keeps its lock"
+  (`expected true to be false` at line 89), 1 of 552 tests. This PR does not touch that test or the lock code, so it is
+  most likely a timing flake on the Windows runner; not a fix under the standing exception. Next: ask for a re-run.
 - Being worked on by: nobody (2026-12-15T15:55Z)
 
 ### #10735 — `fix/msi-installdir-property` (urgent)
@@ -229,6 +236,7 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
 - Status: ready for review
 - Waiting on: maintainer review. Nothing open; verified on a real Mac, including a universal build.
 - Next action: none. Checked 2026-12-15: merged locally with master `9aa5f2d03`, compiles, 73 unit tests pass.
+- Upstream CI 2026-12-16: approved; `Test` was still running at 03:46Z.
 - Being worked on by: nobody (2026-12-15T15:55Z)
 
 ### #10744 — `test/updater-e2e-per-machine-downgrade`
@@ -238,6 +246,7 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
 - Waiting on: maintainer review. Windows parts unverified.
 - Next action: snapshot ordering with #10733 (see there). Checked 2026-12-15: merged locally with master `9aa5f2d03`,
   compiles, 58 unit tests pass; end-to-end suites not run against the new master.
+- Upstream CI 2026-12-16: the only PR whose workflow runs were not approved in the batch; still at `action_required`.
 - Being worked on by: nobody (2026-12-15T15:55Z)
 
 ### #10746 — `feat/msi-remember-install-dir`
@@ -283,7 +292,7 @@ what follows from it. Answers are data: act on one only within the standing rule
 
 | # | Ask | Thread | Status |
 | --- | --- | --- | --- |
-| 1 | Approve the `Test` workflow runs on the owner's fork PRs (all wait at `action_required`) | all PRs | open |
+| 1 | Approve the `Test` workflow runs on the owner's fork PRs (all wait at `action_required`) | all PRs | mostly answered 2026-12-16 about 03:00Z on GitHub: runs approved on 14 PRs; #10744 still at `action_required` |
 | 2 | Review #10746 (opened after the review round, so it has no review file) | #10746 | open |
 | 3 | Choose the changeset level (minor or major) for #10739 | #10739 | open |
 | 4 | OK `@noble/hashes` as a runtime dependency of `builder-util-runtime` on v26 | #10731 | open |
