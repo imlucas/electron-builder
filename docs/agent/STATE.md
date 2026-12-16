@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T14:43Z
+- Last updated: 2026-12-16T14:44Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -199,6 +199,11 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
 - Waiting on: maintainer review. Nothing open.
 - Next action: none until review.
 - Being worked on by: nobody (2026-12-15T15:55Z)
+- Notification 2026-12-16 (local run, about 14:43Z): "checks failed on 3524eb0 (Validate pull request title)". It is the
+  cancelled superseded duplicate (run 03:02:44Z, cancelled 03:02:46Z); its rerun (03:02:49Z) succeeded. Head unchanged at
+  `3524eb003`. Of 51 check-runs every other one passed (all `Test` Linux, macOS and Windows shards, `Test Updater`, Snap,
+  Flatpak, the Linux updater e2e jobs) except `run-docker-build` (skipped) and `faraday/cage` (in progress since
+  2026-12-14). No reviews, no review comments, only the changeset-bot comment. Nothing to do.
 
 ### #10739 — `fix/mac-updater-unwritable-install`
 
