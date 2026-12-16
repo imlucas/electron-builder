@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T13:46Z
+- Last updated: 2026-12-16T13:48Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -216,6 +216,11 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
   still reverse `allowElevation: false` exiting 740. Needs the owner's Windows machine.
 - Next action: none for a session until the owner has run it.
 - Being worked on by: nobody (2026-12-15T15:55Z)
+- Notification 2026-12-16 (handled about 13:48Z): "checks failed on f26da22 (Validate pull request title)". It is the
+  cancelled superseded duplicate (run started 03:04:50Z); its rerun (03:04:55Z) succeeded. Head unchanged at `f26da22eb`.
+  Upstream CI was approved and every other check on the head passed, including all `Test` shards, `Test Updater`, snap,
+  flatpak and the Linux updater e2e jobs; only `faraday/cage` is still in progress. No reviews, no review comments, no
+  human comments. Nothing to do.
 
 ### #10741 — `docs/nsis-silent-install-deployment`
 
