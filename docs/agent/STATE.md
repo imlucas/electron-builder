@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T13:42Z
+- Last updated: 2026-12-16T13:44Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -246,6 +246,9 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
 - Waiting on: maintainer review. Nothing open; verified on a real Mac, including a universal build.
 - Next action: none. Checked 2026-12-15: merged locally with master `9aa5f2d03`, compiles, 73 unit tests pass.
 - Upstream CI 2026-12-16: approved; `Test` passed.
+- Notification 2026-12-16T13:38Z, "checks failed on 0f6dd61 (Validate pull request title)": the failure is the cancelled
+  duplicate run (03:05:54Z); its rerun (03:05:59Z) succeeded. All other check-runs on `0f6dd61a2` succeeded; `faraday/cage`
+  still in progress since 2026-12-14 (hence mergeable_state `unstable`). No reviews or human comments. Nothing to do.
 - Being worked on by: nobody (2026-12-15T15:55Z)
 
 ### #10744 — `test/updater-e2e-per-machine-downgrade`
