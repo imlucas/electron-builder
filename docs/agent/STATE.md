@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T13:44Z
+- Last updated: 2026-12-16T13:45Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -268,6 +268,11 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
 - Waiting on: #10735 and #10738, which it is stacked on. Has no review from the maintainer yet.
 - Next action: mark ready once both merge (a state change: needs the owner's OK).
 - Asked of the maintainer on 2026-12-16: ask 2 (see "Asks to the maintainer").
+- Upstream CI 2026-12-16 (approved run, head `8333abcf5`): `Test` passed (every Linux, macOS, Windows, updater, snap and
+  flatpak job), as did `Semantic Versioning enforcer` and `Pull Request Labeler`. A "checks failed" notification on
+  2026-12-16 for "Validate pull request title" was the cancelled duplicate run (02:56:31Z); its rerun three seconds later
+  succeeded. `faraday/cage` still in progress since 2026-12-14. No reviews, no review comments, only the changeset bot's
+  comment. Nothing to do.
 - Being worked on by: nobody (2026-12-15T15:55Z)
 
 ### Closed
