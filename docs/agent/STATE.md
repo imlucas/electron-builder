@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T14:44Z
+- Last updated: 2026-12-16T14:45Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -171,10 +171,19 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
 ### #10735 — `fix/msi-installdir-property` (urgent)
 
 - Head: `6255ffb7a`
-- Status: ready for review. The only PR with a deadline: needed within one to two months of 2026-12-15.
-- Waiting on: maintainer review. Nothing open; assisted and assisted per-machine MSIs passed on a Windows runner.
-- Next action: none until review.
+- Status: ready for review, approved by the maintainer. The only PR with a deadline: needed within one to two months of
+  2026-12-15.
+- Waiting on: the maintainer to merge. Approved (review state APPROVED, author_association COLLABORATOR, empty body) on
+  head `6255ffb7a` at 2026-12-16T02:52:37Z, the same minute upstream CI was approved. Nothing open; assisted and assisted
+  per-machine MSIs passed on a Windows runner.
+- Next action: none. Once it merges, #10746 can move toward ready (still needs #10738 and the owner's OK).
 - Being worked on by: nobody (2026-12-15T15:55Z)
+- Notification 2026-12-16 (handled about 14:45Z): "checks failed on 6255ffb (Validate pull request title)". It is the
+  cancelled superseded duplicate (run 02:52:45Z); its rerun (02:52:49Z) succeeded. Head unchanged at `6255ffb7a`. Of 51
+  check-runs every other one passed (all `Test` shards on Linux, macOS and Windows, `Test Updater`, `Test Flatpak`, Snap
+  core18 to core24, the Linux updater e2e jobs) except `run-docker-build` (skipped) and `faraday/cage` (in progress since
+  2026-12-14, hence mergeable_state `unstable`). No review comments, no human comments (only changeset-bot). The approval
+  above was not yet recorded here. Nothing to do.
 
 ### #10736 — `docs/managed-environments`
 
