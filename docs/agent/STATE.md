@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T17:14Z
+- Last updated: 2026-12-16T17:19Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -154,6 +154,14 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
   unknown whether flaky.
 - Next action: whichever of #10733 and #10744 merges second needs a snapshot refresh. Checked 2026-12-15: merged locally
   with master `9aa5f2d03`, compiles, 261 unit tests pass; Windows and macOS end-to-end suites not run against the new master.
+- Maintainer question, 2026-12-16 in the chat: why do some snapshots drop `"isAdminRightsRequired": true` from
+  `updateInfo`, which looked out of scope. Owner's answer, sent the same day: a side effect limited to the `.exe.blockmap`
+  entries (24 lines in 14 files). On master, `createBlockmap` emits the `.blockmap` event with its `updateInfo` and returns
+  the same object; `NsisTarget` then sets `isAdminRightsRequired = true` on it for per-machine builds, after the event was
+  emitted and awaited, so no hook or publisher saw it there; the snapshot shows it only because the test reads the event
+  object by reference later. This PR returns a copy with `blockMapSha512`, so the flag no longer lands there; the
+  installer's entry and `latest.yml` keep it. Offered alternative: mutate in place, which would also put `blockMapSha512`
+  on the `.blockmap` entry; the owner recommended keeping the copy. Waiting on the maintainer's reaction.
 - Being worked on by: nobody (2026-12-15T21:11Z)
 
 ### #10734 — `asar/waste-warnings`
