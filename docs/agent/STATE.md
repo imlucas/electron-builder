@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T14:07Z
+- Last updated: 2026-12-16T14:14Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -360,8 +360,9 @@ Handover notes (2026-12-16), from conversations that are being archived:
 
 - Earlier sessions kept local worktrees per PR branch; all of them were pushed (no unpushed work). Nothing else of theirs
   is needed.
-- The owner's computer holds a local checkout of about 2 GB used for the Electron 43 versus 44 run of #10739, and one
-  leftover root-owned test app from that run. Both can be deleted whenever the owner likes; nothing depends on them.
+- The owner deleted the 2 GB local checkout used for the Electron 43 versus 44 run of #10739 on 2026-12-16. One
+  root-owned test app left over from that run may remain on the owner's Mac; only the owner can remove it (`sudo rm -rf`).
+  Nothing depends on it.
 - The prototype for #10750 has two test counts on record: 370 tests in six NSIS and install test files (when it was
   written) and 268 in a different set of six (after the merge on 2026-12-15). Both passed; they are not in conflict.
 - The owner keeps a private handoff document with the wider plan these PRs serve and links to private notes. It is older
@@ -396,6 +397,12 @@ second user's actual update was not observed.
   its base.
 - After a merge, run `pnpm compile` before `pnpm ci:validate`; without it the type-check step fails with `TS6310`
   ("Referenced project ... may not disable emit").
+- Local macOS test builds on macOS 26 need `mac.sign.hardenedRuntime: false`: macOS refuses to load the framework of a
+  self-signed app with the hardened runtime. Set it locally only; never commit it.
+- Work on the owner's Mac: attaching it to a cloud session limits that session to the owner's trusted devices for good,
+  and the session then stops accepting deliveries from other sessions (scheduled tasks, other sessions' messages). Commands
+  run there must spell paths literally (no shell variables or `$(...)`), and the Mac refuses `security …` commands; do not
+  work around that.
 - Known unrelated failure: on macOS 26 the `pkg scripts` test in `macArchive.e2e` fails on any branch (new files get a
   `com.apple.provenance` attribute and the pkg payload listing gains `._` entries). CI is unaffected.
 - Facts learned the hard way: a per-user MSI registers its Uninstall entry in HKLM; `mac.mergeASARs` became
