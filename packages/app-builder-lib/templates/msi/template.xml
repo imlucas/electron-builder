@@ -29,7 +29,7 @@
     -->
     <Property Id="INSTALLDIR" Secure="yes"/>
     <Property Id="APPLICATIONFOLDER" Secure="yes"/>
-    <SetProperty Id="APPLICATIONFOLDER" Value="[INSTALLDIR]" Before="CostFinalize" Sequence="first">INSTALLDIR AND NOT Installed</SetProperty>
+    <SetProperty Id="APPLICATIONFOLDER" Value="[INSTALLDIR]" Before="CostFinalize" Sequence="first">INSTALLDIR</SetProperty>
 
     {{ if (iconPath) { }}
     <Icon Id="${iconId}" SourceFile="${iconPath}"/>
