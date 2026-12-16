@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T14:14Z
+- Last updated: 2026-12-16T14:43Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -138,6 +138,11 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
 - Waiting on: electron-updater 6.9.0 being published; stays a draft until then.
 - Next action: none. Checked 2026-12-15: merged locally with master `9aa5f2d03`, compiles, 81 unit tests pass.
 - Being worked on by: nobody (2026-12-15T15:55Z)
+- Notification 2026-12-16 (handled about 14:43Z): "checks failed on 10398cd (Validate pull request title)". It is the
+  cancelled superseded duplicate (run started 02:57:26Z); its rerun (02:57:30Z) succeeded. Head unchanged at `10398cd7b`,
+  still a draft. Upstream CI was approved and every other check on the head passed (all `Test` shards, `Test Updater`,
+  snap, flatpak, the Linux updater e2e jobs); `run-docker-build` skipped, `faraday/cage` in progress since 2026-12-14.
+  No reviews, no review comments, only the changeset-bot comment. Nothing to do.
 
 ### #10733 — `blockmap/write-blockmap-sha512`
 
