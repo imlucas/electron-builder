@@ -269,7 +269,13 @@ describe.heavy.ifWindows("msi install", () => {
 
       {
         const r = await runMsiexec(["/i", msi.file, `INSTALLDIR=${installDir}`], await tmpDir.getTempFile({ prefix: "install", suffix: ".log" }))
-        console.log("TMPDEBUG install log:\n" + decodeMsiLog(await readFile(r.logFile)).split(/\r?\n/).filter(l => /APPLICATIONFOLDER|INSTALLDIR|SetAPPLICATION|Command Line/.test(l)).join("\n"))
+        console.log(
+          "TMPDEBUG install log:\n" +
+            decodeMsiLog(await readFile(r.logFile))
+              .split(/\r?\n/)
+              .filter(l => /APPLICATIONFOLDER|INSTALLDIR|SetAPPLICATION|Command Line/.test(l))
+              .join("\n")
+        )
         expect(r.code).toBe(0)
       }
       await expectInstalled(expect, layout, msi)
@@ -284,7 +290,13 @@ describe.heavy.ifWindows("msi install", () => {
       // the SetProperty (checked on Windows CI with `AND NOT Installed` removed). So check that the action is skipped and that
       // APPLICATIONFOLDER never takes the directory of the repair. SetProperty names its action `Set` + the property.
       const repairLog = decodeMsiLog(await readFile(repair.logFile))
-      console.log("TMPDEBUG repair log:\n" + repairLog.split(/\r?\n/).filter(l => /APPLICATIONFOLDER|INSTALLDIR|SetAPPLICATION|Command Line|REINSTALL|Installed/.test(l)).join("\n"))
+      console.log(
+        "TMPDEBUG repair log:\n" +
+          repairLog
+            .split(/\r?\n/)
+            .filter(l => /APPLICATIONFOLDER|INSTALLDIR|SetAPPLICATION|Command Line|REINSTALL|Installed/.test(l))
+            .join("\n")
+      )
       expect(repairLog, repairDetails).toContain("Skipping action: SetAPPLICATIONFOLDER (condition is false)")
       expect(repairLog, repairDetails).not.toContain("Doing action: SetAPPLICATIONFOLDER")
       expect(repairLog, repairDetails).not.toMatch(/PROPERTY CHANGE: \w+ APPLICATIONFOLDER property\.[^\r\n]*RepairDirApp/)
