@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T02:03Z
+- Last updated: 2026-12-16T02:04Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -70,7 +70,8 @@ These are the owner's rules. They hold until the owner changes them.
 - Upstream reads through `gh api` work. Review threads: `gh api repos/{owner}/{repo}/pulls/{n}/ccr/review_threads`.
 - Fork: attach with `add_repo` (owner `imlucas`, repo `electron-builder-fork`, access `push`) from a session whose source is
   the upstream repository. Push and fetch work.
-- `subscribe_pr_activity` on upstream PRs is refused: "subscribing to PR activity requires push access to the repository".
+- `subscribe_pr_activity` on upstream PRs is refused: "subscribing to PR activity requires push access to the repository" Earlier
+  sessions were refused the same way and worked from scheduled check-ins; do not try to subscribe.
 - `gh api notifications` is refused, both account-wide ("sessions are bound to their configured repositories") and
   repository-scoped (403 "Resource not accessible by integration").
 - So PR activity is polled: an hourly scheduled check reads state, head, mergeability, check-runs, workflow runs, comments,
