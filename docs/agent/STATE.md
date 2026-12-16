@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T16:49Z
+- Last updated: 2026-12-16T17:14Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -408,7 +408,7 @@ review on #10746; asks 3 to 5 most likely arrive in the chat or as comments on t
 Handover notes (2026-12-16), from conversations that are being archived:
 
 - Earlier sessions kept local worktrees per PR branch; all of them were pushed (no unpushed work). Nothing else of theirs
-  is needed.
+  is needed. The old working session was archived by the owner on 2026-12-16.
 - The owner deleted the 2 GB local checkout used for the Electron 43 versus 44 run of #10739 on 2026-12-16. One
   root-owned test app left over from that run may remain on the owner's Mac; only the owner can remove it (`sudo rm -rf`).
   Nothing depends on it.
