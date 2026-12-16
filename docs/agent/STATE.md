@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T03:48Z
+- Last updated: 2026-12-16T04:48Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -92,7 +92,7 @@ These are the owner's rules. They hold until the owner changes them.
   until someone approved it, and a cloud session's permission mode cannot be changed by a setting.
 - Upstream CI on fork PRs: the `Test`, `Semantic Versioning enforcer` and `Pull Request Labeler` workflows wait at
   `action_required` until a maintainer approves the run. The maintainer approved them on 14 of the 15 PRs on 2026-12-16
-  (not #10744). Results: `Test` passed on 12, failed on #10734 (one Windows timing test, see there), still running on #10743.
+  (not #10744). Results: `Test` passed on 13, failed on #10734 (one Windows timing test, see there).
   A cancelled "Validate pull request title" check on most PRs is a superseded duplicate run; its rerun succeeded.
   Approval is likely needed again after each new push to a PR branch.
 
@@ -236,7 +236,7 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
 - Status: ready for review
 - Waiting on: maintainer review. Nothing open; verified on a real Mac, including a universal build.
 - Next action: none. Checked 2026-12-15: merged locally with master `9aa5f2d03`, compiles, 73 unit tests pass.
-- Upstream CI 2026-12-16: approved; `Test` was still running at 03:46Z.
+- Upstream CI 2026-12-16: approved; `Test` passed.
 - Being worked on by: nobody (2026-12-15T15:55Z)
 
 ### #10744 — `test/updater-e2e-per-machine-downgrade`
