@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T13:48Z
+- Last updated: 2026-12-16T14:07Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -11,7 +11,9 @@ Verify heads on GitHub before relying on them.
 
 ## How sessions share this file
 
-Several sessions write here: a long-running one, and short-lived ones that each handle one notification thread and stop.
+Several writers use this file: a long-running cloud session (hourly backstop poll), and local runs on the owner's computer,
+each started for one notification and stopping after it. A local run claims a thread as "being worked on by a local run,
+<timestamp>"; that claim counts exactly like a session's.
 
 - Before every edit: `git fetch origin agent/state` and merge it. Never overwrite another session's text and never force push.
 - Before touching a PR branch: set that entry's "Being worked on by" to your session and a UTC timestamp, push, then work.
@@ -86,10 +88,21 @@ These are the owner's rules. They hold until the owner changes them.
 - A session started by a scheduled task (tested three times on 2026-12-15, the last with a 90-second wait, no source
   repository) had neither a create-session tool nor the tool that updates a scheduled task, so it cannot start a child
   session with upstream as source. It did report a push-notification tool.
-- Notification routing, decided 2026-12-15: a scheduled task delivers each notification into the long-running session
-  that holds both repositories, and that session handles the thread itself. Child sessions were tried and dropped: a
-  child's permission mode cannot be more permissive than its parent's, so it stopped at the prompt for attaching the fork
-  until someone approved it, and a cloud session's permission mode cannot be changed by a setting.
+- Notification routing, changed 2026-12-16: a watcher on the owner's computer reads the owner's email and starts one local
+  run in a clone of the fork for each event (a maintainer comment or review, or a failed check on one of the owner's PRs).
+  Each run follows the same nine steps as before, reads and writes this file, and stops. Tested 2026-12-16 02:25Z with a
+  message naming no thread (passed); not yet tested with a real event.
+- No cloud route delivers notifications: an API call to a scheduled task always starts a new session (even for a task
+  bound to an existing session), and a task created on the web has no tool to fire another. The in-session task
+  `trig_01DkiPQ6BZDQPvHu5bYndZaG` was disabled on 2026-12-16 (kept, not deleted). Child sessions were also tried and
+  dropped on 2026-12-15: a child's permission mode cannot be more permissive than its parent's, so it stopped at the
+  prompt for attaching the fork, and a cloud session's permission mode cannot be changed by a setting.
+- Backstop: the long-running cloud session runs an hourly read-only poll (`trig_01GmXNcPwwBpQxETHNqDCJLA`) of every PR,
+  issue, master and CI, and reports changes and other writers' entries to the owner. It is the backstop while the owner is
+  away (from about 2026-12-19, two weeks) in case the computer sleeps. It never acts on another writer's draft.
+- Notification noise: each approved upstream run produces a cancelled duplicate "Validate pull request title" check (its
+  rerun succeeds), which sends a "checks failed" email per PR. A run handling one should confirm the passing rerun and
+  record "nothing to do".
 - Upstream CI on fork PRs: the `Test`, `Semantic Versioning enforcer` and `Pull Request Labeler` workflows wait at
   `action_required` until a maintainer approves the run. The maintainer approved them on 14 of the 15 PRs on 2026-12-16
   (not #10744). Results: `Test` passed on 13, failed on #10734 (one Windows timing test, see there).
@@ -337,6 +350,24 @@ review on #10746; asks 3 to 5 most likely arrive in the chat or as comments on t
 4. After merges: docs edits in #10736 and #10737 (after #10739) and #10741 (after #10740); the figures in #10742; mark
    #10746 ready (after #10735 and #10738); snapshot refresh for the second of #10733 and #10744.
 5. Linux `tar.gz` updater: only after the maintainer answers #10747.
+6. Follow-up to the maintainer, drafted 2026-12-16 for the owner to send in the chat: approve the workflow runs on #10744
+   (the only PR not approved) and re-run the failed `Test Windows (Shard 1)` job on #10734
+   (https://github.com/electron-userland/electron-builder/actions/runs/49422979723/job/153116513711). Not known whether
+   it was sent.
+7. #10741: read its `website/docs/nsis.md` edits side by side with #10410's on master; they merge cleanly, unchecked as text.
+
+Handover notes (2026-12-16), from conversations that are being archived:
+
+- Earlier sessions kept local worktrees per PR branch; all of them were pushed (no unpushed work). Nothing else of theirs
+  is needed.
+- The owner's computer holds a local checkout of about 2 GB used for the Electron 43 versus 44 run of #10739, and one
+  leftover root-owned test app from that run. Both can be deleted whenever the owner likes; nothing depends on them.
+- The prototype for #10750 has two test counts on record: 370 tests in six NSIS and install test files (when it was
+  written) and 268 in a different set of six (after the merge on 2026-12-15). Both passed; they are not in conflict.
+- The owner keeps a private handoff document with the wider plan these PRs serve and links to private notes. It is older
+  than this file in places (heads, open work, the push rule); for the state of PRs and the rules, this file is current.
+- Maintainer context from the chat channel: he prefers refreshed snapshots, wants breaking changes in the v27 alphas
+  before he leaves them, received the five asks on 2026-12-16 and approved CI the same day. No other answer yet.
 
 Parked, each needing the maintainer's agreement before code: per-update zstd patches, a macOS binary delta, fetching the
 previous asar for a stable layout, range-fetching a v3 map against a converted v2 one.
