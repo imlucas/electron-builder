@@ -3,7 +3,7 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T14:47Z
+- Last updated: 2026-12-16T16:49Z
 - Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
@@ -323,7 +323,8 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
 
 ### #10746 — `feat/msi-remember-install-dir`
 
-- Head: `8333abcf5`
+- Head: `4686b47ad` (2026-12-16 15:45Z: "fix(msi): search both registry hives for the remembered install
+  directory", pushed by the owner from his own machine; it refs #10759)
 - Status: draft
 - Waiting on: #10735 and #10738, which it is stacked on. Has no review from the maintainer yet.
 - Next action: mark ready once both merge (a state change: needs the owner's OK).
@@ -333,6 +334,10 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
   2026-12-16 for "Validate pull request title" was the cancelled duplicate run (02:56:31Z); its rerun three seconds later
   succeeded. `faraday/cage` still in progress since 2026-12-14. No reviews, no review comments, only the changeset bot's
   comment. Nothing to do.
+- 2026-12-16: the new head searches HKLM, then HKCU, for the remembered install directory (template, project test, docs,
+  changeset, and a new Windows e2e case in `msiInstall.e2e.ts` with its snapshot). Per #10759, the project tests and
+  `typecheck:test` pass on Windows 11; the new e2e case has not run yet. The push reset upstream CI: `Test` is back at
+  `action_required` and needs the maintainer's approval again.
 - Being worked on by: nobody (2026-12-15T15:55Z)
 
 ### Closed
@@ -359,6 +364,13 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
   `process.platform === "win32"`; #10739 adds the fix, so align the two once it lands.
 - Asked of the maintainer on 2026-12-16: ask 5 (see "Asks to the maintainer").
 - Being worked on by: nobody (2026-12-15T21:11Z)
+
+### #10759 — msi: search both hives for the remembered install directory (follow-up to #10746)
+
+- Status: open, opened by the owner 2026-12-16 15:39Z, no replies.
+- Work: on the #10746 branch (`feat/msi-remember-install-dir`, head `4686b47ad`), not a separate PR.
+- Waiting on: the new Windows e2e case running once (needs an elevated session), then the maintainer.
+- Being worked on by: nobody (2026-12-16T16:49Z)
 
 ## Asks to the maintainer
 
