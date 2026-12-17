@@ -452,6 +452,10 @@ Known nits on all fleet PRs: the descriptions end with a different footer than t
 - 2026-12-17 ~21:00Z: with the owner's OK, master `cee96e5eb` merged into #10733 as `ecd8aa500` (imports conflict only:
   kept master's `mapConcurrently` and the branch's `exists`/`UpdateFileInfo`). 10 files, 347 passed; ci:validate passed.
   Mergeable again; description updated.
+- 2026-12-17 ~22:00Z: owner-requested Windows+macOS fork CI, all green, results added to the PR descriptions:
+  #10740 run 50161325254 (Win 51/1, mac 19; elevation itself not exercised, runners are admin),
+  #10744 run 50161325614 (Win 58/5 incl. per-machine update cycle passed, mac 58/3; AppImage downgrade e2e not run),
+  #10731 run 50161325565 (v26; Win 108, mac 108).
 
 ### #10758 — Proposal: test pkg, MSI and NSIS installs the way MDM tools run them
 
