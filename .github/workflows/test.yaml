@@ -253,8 +253,8 @@ jobs:
       - name: Run shard
         run: pnpm ci:test
         env:
-          # TEMPORARY (tmp/ci-m10746 only): only the MSI install tests
-          TEST_FILES: msiInstall,msiexecHelperTest,msiProjectTest,msiTest
+          # TEMPORARY (tmp/ci-m10746 only): the MSI install, helper, project and generated msi__wix suites
+          TEST_FILES: msiInstall,msiexecHelperTest,msiProjectTest,msi__wix
           CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
           VITEST_SHARD_INDEX: ${{ matrix.shard }}
           VITEST_EXPECTED_SHARD_COUNT: ${{ strategy.job-total }}
