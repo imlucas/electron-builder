@@ -414,6 +414,12 @@ Known nits on all fleet PRs: the descriptions end with a different footer than t
   for a PR (#10750); building #10758 (test/pkg-mdm-install, test/msi-mdm-install, test/nsis-mdm-install, feat/verify-mdm,
   feat/mdm-test-workflow) and #10747 (feat/targz-updater). The owner asked on 2026-12-17 to build the proposals waiting
   on the maintainer (#10747, #10750, #10758) now, as drafts. Leave these branches alone until this claim is cleared.
+- Done 2026-12-17 (pushed by session_01TELpfLzvh9uXe12FzdpzGJ; claim cleared for these): master `48e86c016` merged into
+  #10746 (`ca6983bad`, plus a docs fix and a corrected CI `TEST_FILES`), #10770 (`97aeb39cf`), #10774 (`515e79bb9`),
+  #10776 (`73b39faa3`, after #10746); #10773 re-aligned with the merged #10735 (`767eb2721`). All five now mergeable;
+  descriptions updated. #10750's branch opened as draft **#10779** (`6281ba12`). Fork CI running on tmp/ci-m10746,
+  tmp/ci-m10770, tmp/ci-m10774, tmp/ci-m10773, tmp/ci-p10750; verifiers to follow. Still claimed: the #10758 and
+  #10747 branches (fleet running).
 
 ### #10758 — Proposal: test pkg, MSI and NSIS installs the way MDM tools run them
 
