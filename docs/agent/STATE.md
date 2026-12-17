@@ -440,6 +440,12 @@ Known nits on all fleet PRs: the descriptions end with a different footer than t
   `electronUpdaterCompatibility` no longer enables tar.gz auto-update (needs `>=7.0.0-alpha.17` or a build-time check);
   #10783's skipped-vs-unverifiable status, fail-vs-warn for relocatable pkg / per-user MSI, and NotTrusted timestamp
   strictness; #10785's machine-readable verify output and self-test coverage of verify-macos/-windows.
+- 2026-12-17 ~05:00Z: fresh verifiers found #10780, #10783, #10784 NOT READY; all findings fixed and pushed.
+  #10780 `b0978c555` (signed-test snapshot name). #10783 `56093de45` (xar entry/total caps after a 22 KB pkg OOM'd
+  verify, msiWrapped scope skipped, escaped pkg values, 5 guard tests; fork CI macOS 88/1, Windows 114/4) and merged
+  into #10785 `de4f02125` (CRLF test fix; fork CI and self-test green). #10784 `692ddce91` (integrity re-check test,
+  tests for all extractor guards, 4 GiB / 1M-entry caps, docs on folder replacement; fork CI Linux 104/1 + e2e).
+  All six fleet-2 PRs stay draft: scope questions in #10758/#10747 are unanswered and #10781/#10782/#10785 are stacked.
 
 ### #10758 — Proposal: test pkg, MSI and NSIS installs the way MDM tools run them
 
