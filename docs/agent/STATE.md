@@ -423,6 +423,9 @@ Known nits on all fleet PRs: the descriptions end with a different footer than t
 - Poll 2026-12-17T01:46Z: upstream `Test`, labeler and semver runs on the new heads of #10746, #10770, #10773, #10774,
   #10776, #10777, #10778 and #10779 are `action_required` (a maintainer must approve fork runs again). No reviews or human
   comments; only changeset-bot comment refreshes.
+- 2026-12-17: fork Windows CI passed on all five (#10746 80 tests, #10770 54, #10774 66, #10773 22, #10779 202+4 skipped);
+  results added to the descriptions. Fresh verifiers found #10774 and #10773 READY; the owner OK'd and both were marked
+  ready for review. #10746, #10770, #10776 stay draft until #10738 merges; #10779 until the maintainer answers #10750.
 
 ### #10758 — Proposal: test pkg, MSI and NSIS installs the way MDM tools run them
 
