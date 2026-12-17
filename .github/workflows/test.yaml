@@ -5,6 +5,7 @@ on:
     branches:
       - master
       - release/v*
+      - tmp/ci-m10773 # TEMPORARY
   pull_request:
   workflow_call:
     inputs:
@@ -40,6 +41,7 @@ env:
 
 jobs:
   check-if-docker-build:
+    if: false # TEMPORARY (tmp/ci-m10773 only)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -60,12 +62,8 @@ jobs:
               - '.github/workflows/docker-build.yml'
 
   run-docker-build:
+    if: false # TEMPORARY (tmp/ci-m10773 only)
     needs: check-if-docker-build
-    if: |
-      always() &&
-      (needs.check-if-docker-build.outputs.force-docker-build == 'true' ||
-      inputs.rebuild-docker-images == 'true' || inputs.rebuild-docker-images == true ||
-      inputs.rebuild-docker-images-call == 'true' || inputs.rebuild-docker-images-call == true)
     uses: ./.github/workflows/docker-build.yml
 
   # -------------------------
@@ -110,6 +108,8 @@ jobs:
           # Extract individual platform arrays
           LINUX_SHARDS=$(echo "$SHARD_JSON" | jq -c '.linux')
           WINDOWS_SHARDS=$(echo "$SHARD_JSON" | jq -c '.win32')
+          # TEMPORARY (tmp/ci-m10773 only): one Windows shard for the TEST_FILES below
+          WINDOWS_SHARDS='[0]'
           MACOS_SHARDS=$(echo "$SHARD_JSON" | jq -c '.darwin')
 
           # Set outputs
@@ -128,12 +128,9 @@ jobs:
   # -------------------------
 
   test-linux:
+    if: false # TEMPORARY (tmp/ci-m10773 only)
     name: Test Linux (Shard ${{ matrix.shard }})
     needs: [check-if-docker-build, run-docker-build, validate-and-shard]
-    if: |
-      always() &&
-      needs.check-if-docker-build.result == 'success' &&
-      (needs.run-docker-build.result == 'success' || needs.run-docker-build.result == 'skipped')
     strategy:
       fail-fast: false
       matrix:
@@ -236,6 +233,8 @@ jobs:
       - name: Run shard
         run: pnpm ci:test
         env:
+          # TEMPORARY (tmp/ci-m10773 only): only the MSI tests
+          TEST_FILES: msi__wcs,msiProjectTest
           CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
           VITEST_SHARD_INDEX: ${{ matrix.shard }}
           VITEST_EXPECTED_SHARD_COUNT: ${{ strategy.job-total }}
@@ -252,6 +251,7 @@ jobs:
           if-no-files-found: error
 
   test-macos:
+    if: false # TEMPORARY (tmp/ci-m10773 only)
     name: Test macOS (Shard ${{ matrix.shard }})
     needs: validate-and-shard
     strategy:
@@ -330,12 +330,9 @@ jobs:
 
   # Need to separate from other tests because logic is specific to when TOKEN env vars are set
   test-updater:
+    if: false # TEMPORARY (tmp/ci-m10773 only)
     name: Test Updater
     needs: [check-if-docker-build, run-docker-build]
-    if: |
-      always() &&
-      needs.check-if-docker-build.result == 'success' &&
-      (needs.run-docker-build.result == 'success' || needs.run-docker-build.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -402,6 +399,7 @@ jobs:
           if-no-files-found: error
 
   test-snap:
+    if: false # TEMPORARY (tmp/ci-m10773 only)
     name: Test Snap (${{ matrix.core }})
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -467,6 +465,7 @@ jobs:
           if-no-files-found: error
 
   test-e2e:
+    if: false # TEMPORARY (tmp/ci-m10773 only)
     name: Test e2e Auto Updater Linux
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -535,8 +534,8 @@ jobs:
   # -------------------------
 
   merge-smart-cache:
+    if: false # TEMPORARY (tmp/ci-m10773 only)
     needs: [test-linux, test-windows, test-macos, test-e2e, test-updater, test-snap]
-    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
