@@ -420,6 +420,9 @@ Known nits on all fleet PRs: the descriptions end with a different footer than t
   descriptions updated. #10750's branch opened as draft **#10779** (`6281ba12`). Fork CI running on tmp/ci-m10746,
   tmp/ci-m10770, tmp/ci-m10774, tmp/ci-m10773, tmp/ci-p10750; verifiers to follow. Still claimed: the #10758 and
   #10747 branches (fleet running).
+- Poll 2026-12-17T01:46Z: upstream `Test`, labeler and semver runs on the new heads of #10746, #10770, #10773, #10774,
+  #10776, #10777, #10778 and #10779 are `action_required` (a maintainer must approve fork runs again). No reviews or human
+  comments; only changeset-bot comment refreshes.
 
 ### #10758 — Proposal: test pkg, MSI and NSIS installs the way MDM tools run them
 
