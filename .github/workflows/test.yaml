@@ -333,10 +333,19 @@ jobs:
         env:
           # TEMPORARY (tmp/ci-pkg-mdm only): only the pkg install tests
           TEST_FILES: pkgInstall
+          # TEMPORARY (tmp/ci-pkg-mdm only): write the real snapshots on macOS, printed by the next step
+          UPDATE_SNAPSHOT: "true"
           VITEST_SHARD_INDEX: ${{ matrix.shard }}
           VITEST_EXPECTED_SHARD_COUNT: ${{ strategy.job-total }}
           VITEST_SMART_CACHE_SOURCE: ${{ needs.validate-and-shard.outputs.smart-cache-source }}
           VITEST_SMART_CACHE_FILE: ${{ github.workspace }}/test/vitest-scripts/vitest-config/_vitest-smart-cache.json
+
+      - name: Print the written snapshot (TEMPORARY, tmp/ci-pkg-mdm only)
+        if: always()
+        run: |
+          echo "SNAPSHOT-BEGIN"
+          base64 < test/snapshots/mac/pkgInstall.e2e.js.snap
+          echo "SNAPSHOT-END"
 
       - name: Upload test artifacts
         if: always()
