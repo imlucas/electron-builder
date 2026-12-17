@@ -431,6 +431,15 @@ Known nits on all fleet PRs: the descriptions end with a different footer than t
   only when the folder is unwritable, which the probe already catches); don't wait on #10739 (whichever merges second
   fixes the `instanceof` docs sentence). No code change; recorded in the PR description. The owner also said to hold
   the Discord message to the maintainer until the #10758/#10747 PRs are open, so CI approvals go in one pass.
+- 2026-12-17 ~03:40Z: fleet 2 finished; claims on its branches cleared. Draft PRs opened by session_01TELpfLzvh9uXe12FzdpzGJ:
+  #10780 `test/pkg-mdm-install` (`f033e99e4`; macOS fork CI 5 passed/1 skipped with snapshots written on the runner),
+  #10781 `test/msi-mdm-install` (`769757236`, stacked on #10772/#10738), #10782 `test/nsis-mdm-install` (`1c29d9cb1`,
+  stacked on #10772/#10738), #10783 `feat/verify-mdm` (`10e24abac`), #10784 `feat/targz-updater` (`9511c0a85`, #10747),
+  #10785 `feat/mdm-test-workflow` (`2fa53a950`, stacked on #10783). Fork CI running on tmp/ci-msi-mdm, -nsis-mdm,
+  -verify-mdm, -mdm-workflow, -targz-10747; verifiers to follow. Maintainer decisions these PRs raise: #10784's default
+  `electronUpdaterCompatibility` no longer enables tar.gz auto-update (needs `>=7.0.0-alpha.17` or a build-time check);
+  #10783's skipped-vs-unverifiable status, fail-vs-warn for relocatable pkg / per-user MSI, and NotTrusted timestamp
+  strictness; #10785's machine-readable verify output and self-test coverage of verify-macos/-windows.
 
 ### #10758 — Proposal: test pkg, MSI and NSIS installs the way MDM tools run them
 
