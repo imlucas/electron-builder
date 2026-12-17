@@ -5,6 +5,7 @@ on:
     branches:
       - master
       - release/v*
+      - tmp/ci-10744 # TEMPORARY (tmp/ci-10744 only)
   pull_request:
   workflow_dispatch:
     inputs:
@@ -44,6 +45,7 @@ env:
 
 jobs:
   check-if-docker-build:
+    if: false # TEMPORARY (tmp/ci-10744 only)
     name: Check for Docker image changes
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -124,7 +126,11 @@ jobs:
           # Extract individual platform arrays
           LINUX_SHARDS=$(echo "$SHARD_JSON" | jq -c '.linux')
           WINDOWS_SHARDS=$(echo "$SHARD_JSON" | jq -c '.win32')
+          # TEMPORARY (tmp/ci-10744 only): the Windows job runs four TEST_FILES files, which plan one shard
+          WINDOWS_SHARDS='[0]'
           MACOS_SHARDS=$(echo "$SHARD_JSON" | jq -c '.darwin')
+          # TEMPORARY (tmp/ci-10744 only): the macOS job runs two TEST_FILES files, which plan one shard
+          MACOS_SHARDS='[0]'
 
           # Set outputs
           echo "linux=$LINUX_SHARDS" >> "$GITHUB_OUTPUT"
@@ -144,10 +150,7 @@ jobs:
   test-linux:
     name: Test Linux (Shard ${{ matrix.shard }})
     needs: [check-if-docker-build, run-docker-build, validate-and-shard]
-    if: |
-      !cancelled() &&
-      needs.check-if-docker-build.result == 'success' &&
-      (needs.run-docker-build.result == 'success' || needs.run-docker-build.result == 'skipped')
+    if: false # TEMPORARY (tmp/ci-10744 only)
     strategy:
       fail-fast: false
       matrix:
@@ -225,7 +228,9 @@ jobs:
             cache-path: ~\AppData\Local\electron\Cache
             cache-key: v-42.4.0-windows-electron
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+    # TEMPORARY (tmp/ci-10744 only): the two multi-hop e2e files run one after the other (TEST_FILES runs one file at a time), each up
+    # to 30 min per attempt with one retry
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -252,6 +257,8 @@ jobs:
       - name: Run shard
         run: pnpm ci:test
         env:
+          # TEMPORARY (tmp/ci-10744 only): the generated per-machine and downgrade NSIS update e2e files and the changed unit tests
+          TEST_FILES: blackboxNsisPerMachine,blackboxNsisDowngrade,blackboxHarnessTest,generateToolsetFilenamesTest
           CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
           VITEST_SHARD_INDEX: ${{ matrix.shard }}
           VITEST_EXPECTED_SHARD_COUNT: ${{ strategy.job-total }}
@@ -329,6 +336,8 @@ jobs:
       - name: Run shard
         run: pnpm ci:test
         env:
+          # TEMPORARY (tmp/ci-10744 only): the changed unit tests (the downgrade e2e needs a Parallels VM on macOS and skips without one)
+          TEST_FILES: blackboxHarnessTest,generateToolsetFilenamesTest
           VITEST_SHARD_INDEX: ${{ matrix.shard }}
           VITEST_EXPECTED_SHARD_COUNT: ${{ strategy.job-total }}
           VITEST_SMART_CACHE_SOURCE: ${{ needs.validate-and-shard.outputs.smart-cache-source }}
@@ -348,10 +357,7 @@ jobs:
   test-updater:
     name: Test Updater
     needs: [check-if-docker-build, run-docker-build]
-    if: |
-      !cancelled() &&
-      needs.check-if-docker-build.result == 'success' &&
-      (needs.run-docker-build.result == 'success' || needs.run-docker-build.result == 'skipped')
+    if: false # TEMPORARY (tmp/ci-10744 only)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -429,6 +435,7 @@ jobs:
           name: updater
 
   test-snap:
+    if: false # TEMPORARY (tmp/ci-10744 only)
     name: Test Snap (${{ matrix.core }})
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -510,10 +517,7 @@ jobs:
   test-flatpak:
     name: Test Flatpak
     needs: [check-if-docker-build, run-docker-build]
-    if: |
-      !cancelled() &&
-      needs.check-if-docker-build.result == 'success' &&
-      (needs.run-docker-build.result == 'success' || needs.run-docker-build.result == 'skipped')
+    if: false # TEMPORARY (tmp/ci-10744 only)
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
@@ -603,6 +607,7 @@ jobs:
           name: flatpak
 
   test-e2e:
+    if: false # TEMPORARY (tmp/ci-10744 only)
     name: Test e2e Auto Updater Linux (${{ matrix.test_config.id }})
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -738,7 +743,7 @@ jobs:
   merge-smart-cache:
     name: Merge smart cache and test reports
     needs: [test-linux, test-windows, test-macos, test-e2e, test-updater, test-snap, test-flatpak]
-    if: "!cancelled()"
+    if: false # TEMPORARY (tmp/ci-10744 only)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
