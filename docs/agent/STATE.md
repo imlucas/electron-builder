@@ -446,6 +446,9 @@ Known nits on all fleet PRs: the descriptions end with a different footer than t
   into #10785 `de4f02125` (CRLF test fix; fork CI and self-test green). #10784 `692ddce91` (integrity re-check test,
   tests for all extractor guards, 4 GiB / 1M-entry caps, docs on folder replacement; fork CI Linux 104/1 + e2e).
   All six fleet-2 PRs stay draft: scope questions in #10758/#10747 are unanswered and #10781/#10782/#10785 are stacked.
+- Poll 2026-12-17T17:46Z: master moved to `cee96e5eb` (#10768, semver and tiny-async-pool update, #10757). #10733 now
+  conflicts with master in `packages/app-builder-lib/src/publish/updateInfoBuilder.ts` only. Needs a master merge into
+  `blockmap/write-blockmap-sha512`; waiting on the owner's OK (not covered by the push exception). No other PR changed.
 
 ### #10758 — Proposal: test pkg, MSI and NSIS installs the way MDM tools run them
 
