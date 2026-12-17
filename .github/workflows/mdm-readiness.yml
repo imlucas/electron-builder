@@ -11,6 +11,10 @@ name: MDM readiness test of the reusable workflow
 # installs as root and as SYSTEM on GitHub-hosted runners, and uses no secrets: nothing is signed, so the signature checks of
 # verify --mdm run only in the known-bad call, where unsigned installers must fail them. The e2e tier never runs here.
 on:
+  # TEMPORARY (tmp/ci-mdm-workflow only): run the self-test of the MDM test workflow on a push of this branch
+  push:
+    branches:
+      - tmp/ci-mdm-workflow
   workflow_dispatch:
   pull_request:
     paths:
