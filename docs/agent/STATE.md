@@ -426,6 +426,11 @@ Known nits on all fleet PRs: the descriptions end with a different footer than t
 - 2026-12-17: fork Windows CI passed on all five (#10746 80 tests, #10770 54, #10774 66, #10773 22, #10779 202+4 skipped);
   results added to the descriptions. Fresh verifiers found #10774 and #10773 READY; the owner OK'd and both were marked
   ready for review. #10746, #10770, #10776 stay draft until #10738 merges; #10779 until the maintainer answers #10750.
+- 2026-12-17: owner decided #10779's three open questions (go with the recommendations): separate per-platform result
+  types with the same names as macOS; no refusal on `isAdminRightsRequired` (elevate.exe, the only prompting path, runs
+  only when the folder is unwritable, which the probe already catches); don't wait on #10739 (whichever merges second
+  fixes the `instanceof` docs sentence). No code change; recorded in the PR description. The owner also said to hold
+  the Discord message to the maintainer until the #10758/#10747 PRs are open, so CI approvals go in one pass.
 
 ### #10758 — Proposal: test pkg, MSI and NSIS installs the way MDM tools run them
 
