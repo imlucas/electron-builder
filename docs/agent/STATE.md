@@ -3,8 +3,8 @@
 Working state for agent sessions on the open upstream pull requests. A new session can start from this file alone.
 
 - Branch: `agent/state` on `imlucas/electron-builder-fork`, branched from `master`. Never open it as a pull request.
-- Last updated: 2026-12-16T19:40Z
-- Upstream: `electron-userland/electron-builder`, master at `d8a892a97` (#10752)
+- Last updated: 2026-12-17T01:26Z
+- Upstream: `electron-userland/electron-builder`, master at `48e86c016` (#10735 merged 2026-12-17 00:32Z)
 - Fork: `imlucas/electron-builder-fork` (renamed on 2026-12-15 from `imlucas/electron-builder`). Every PR branch lives here.
 
 Verify heads on GitHub before relying on them.
@@ -184,22 +184,10 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
   (skipped) and `faraday/cage` (in progress since 2026-12-14). No reviews, no review comments, only the changeset-bot
   comment. Still waiting on the re-run request in "Open work" item 6, which the owner sends in the chat.
 
-### #10735 — `fix/msi-installdir-property` (urgent)
+### #10735 — `fix/msi-installdir-property` (merged)
 
-- Head: `6255ffb7a`
-- Status: ready for review, approved by the maintainer. The only PR with a deadline: needed within one to two months of
-  2026-12-15.
-- Waiting on: the maintainer to merge. Approved (review state APPROVED, author_association COLLABORATOR, empty body) on
-  head `6255ffb7a` at 2026-12-16T02:52:37Z, the same minute upstream CI was approved. Nothing open; assisted and assisted
-  per-machine MSIs passed on a Windows runner.
-- Next action: none. Once it merges, #10746 can move toward ready (still needs #10738 and the owner's OK).
-- Being worked on by: nobody (2026-12-15T15:55Z)
-- Notification 2026-12-16 (handled about 14:45Z): "checks failed on 6255ffb (Validate pull request title)". It is the
-  cancelled superseded duplicate (run 02:52:45Z); its rerun (02:52:49Z) succeeded. Head unchanged at `6255ffb7a`. Of 51
-  check-runs every other one passed (all `Test` shards on Linux, macOS and Windows, `Test Updater`, `Test Flatpak`, Snap
-  core18 to core24, the Linux updater e2e jobs) except `run-docker-build` (skipped) and `faraday/cage` (in progress since
-  2026-12-14, hence mergeable_state `unstable`). No review comments, no human comments (only changeset-bot). The approval
-  above was not yet recorded here. Nothing to do.
+- Merged by the maintainer on 2026-12-17 00:32Z as squash commit `48e86c016` on master. Stacked branches (#10746, #10770,
+  #10774, #10776) conflicted afterwards; master is being merged into them (see "Fleet work 2026-12-17").
 
 ### #10736 — `docs/managed-environments`
 
@@ -353,7 +341,7 @@ docs) and #10733 (`AppUpdater.ts`); #10733, #10739 and the #10750 branch were me
 - 2026-12-16 fleet work for #10759: commits `3f3378922` (upgrade-only rule) and `a58f23e97` (e2e checks the install
   directory; assisted scope limit documented). Windows fork CI passed. Verified ready, but stays a draft until #10735 and
   #10738 merge.
-- Being worked on by: nobody (2026-12-16T19:40Z)
+- Being worked on by: being worked on by session_01TELpfLzvh9uXe12FzdpzGJ (fleet merging master after #10735), 2026-12-17T01:26Z
 
 ### Closed
 
@@ -413,6 +401,24 @@ agents, and the #10762 and #10765 fixers, refused to push because they read a st
 instruction. #10766 was closed by the owner as a documented limit.
 
 Known nits on all fleet PRs: the descriptions end with a different footer than the session instructions require.
+
+## Fleet work 2026-12-17
+
+- New draft PRs pushed by the coordinating session: #10777 (#10764, unsigned pkg notarization warning, head `ad4843457`)
+  and #10778 (#10763, pkg bundle scripts by exact name, head `8fb4e6ff4`). #10774 got its review fixes (`10dbb7ee8`).
+- Agents now work locally only; the coordinating session pushes, opens PRs and starts fork CI, because agents refused
+  to push on what they read as script-only authority.
+- Running (claimed by session_01TELpfLzvh9uXe12FzdpzGJ, 2026-12-17T01:26Z): merging master into feat/msi-remember-install-dir
+  (#10746), test/msi-repair-installdir (#10770), fix/msi-arm64-legacy-toolset (#10774), docs/msi-installlocation-detection
+  (#10776); re-aligning backport/v26-msi-installdir (#10773) with the merged #10735; readying feat/nsis-updater-install-access
+  for a PR (#10750); building #10758 (test/pkg-mdm-install, test/msi-mdm-install, test/nsis-mdm-install, feat/verify-mdm,
+  feat/mdm-test-workflow) and #10747 (feat/targz-updater). The owner asked on 2026-12-17 to build the proposals waiting
+  on the maintainer (#10747, #10750, #10758) now, as drafts. Leave these branches alone until this claim is cleared.
+
+### #10758 — Proposal: test pkg, MSI and NSIS installs the way MDM tools run them
+
+- Opened by the owner 2026-12-16; asks the maintainer about scope, `verify --mdm`, splitting, and the reusable
+  workflow. Being built as five draft PRs (above) at the owner's request.
 
 ## Asks to the maintainer
 
