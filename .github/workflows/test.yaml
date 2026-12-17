@@ -5,6 +5,7 @@ on:
     branches:
       - master
       - release/v*
+      - tmp/ci-targz-10747 # TEMPORARY
   pull_request:
   workflow_dispatch:
     inputs:
@@ -125,6 +126,8 @@ jobs:
           LINUX_SHARDS=$(echo "$SHARD_JSON" | jq -c '.linux')
           WINDOWS_SHARDS=$(echo "$SHARD_JSON" | jq -c '.win32')
           MACOS_SHARDS=$(echo "$SHARD_JSON" | jq -c '.darwin')
+          # TEMPORARY (tmp/ci-targz-10747 only): the Linux job runs three TEST_FILES files, which plan one shard
+          LINUX_SHARDS='[0]'
 
           # Set outputs
           echo "linux=$LINUX_SHARDS" >> "$GITHUB_OUTPUT"
@@ -203,7 +206,8 @@ jobs:
           echo "$TEST_RUNNER_IMAGE_TAG"
           pnpm test:linux
         env:
-          ADDITIONAL_DOCKER_ARGS: "--env-file ${{ runner.temp }}/docker-secrets.env -e VITEST_SHARD_INDEX=${{ matrix.shard }} -e VITEST_EXPECTED_SHARD_COUNT=${{ strategy.job-total }} -e VITEST_SMART_CACHE_SOURCE=${{ needs.validate-and-shard.outputs.smart-cache-source }} -e VITEST_SMART_CACHE_FILE=./test/vitest-scripts/vitest-config/_vitest-smart-cache.json -e RESET_VITEST_SHARD_CACHE=${{ inputs.reset-vitest-smart-cache }} -e VITEST_COVERAGE=${{ inputs.collect-coverage }}"
+          # TEMPORARY (tmp/ci-targz-10747 only): only the tar.gz tests
+          ADDITIONAL_DOCKER_ARGS: "--env-file ${{ runner.temp }}/docker-secrets.env -e TEST_FILES=tarGzUpdaterTest,tarGzAutoUpdateTest,autoUpdaterBundleTest -e VITEST_SHARD_INDEX=${{ matrix.shard }} -e VITEST_EXPECTED_SHARD_COUNT=${{ strategy.job-total }} -e VITEST_SMART_CACHE_SOURCE=${{ needs.validate-and-shard.outputs.smart-cache-source }} -e VITEST_SMART_CACHE_FILE=./test/vitest-scripts/vitest-config/_vitest-smart-cache.json -e RESET_VITEST_SHARD_CACHE=${{ inputs.reset-vitest-smart-cache }} -e VITEST_COVERAGE=${{ inputs.collect-coverage }}"
           TEST_RUNNER_IMAGE_TAG: ${{ env.TEST_IMAGE }}:${{ env.TEST_IMAGE_NODE_MAJOR_VERSION }}-wine-mono
 
       - name: Upload test artifacts
@@ -213,6 +217,7 @@ jobs:
           name: ${{ matrix.platform }}-${{ matrix.shard }}
 
   test-windows:
+    if: false # TEMPORARY (tmp/ci-targz-10747 only)
     name: Test Windows (Shard ${{ matrix.shard }})
     needs: validate-and-shard
     strategy:
@@ -265,6 +270,7 @@ jobs:
           name: ${{ matrix.platform }}-${{ matrix.shard }}
 
   test-macos:
+    if: false # TEMPORARY (tmp/ci-targz-10747 only)
     name: Test macOS (Shard ${{ matrix.shard }})
     needs: validate-and-shard
     strategy:
@@ -348,10 +354,7 @@ jobs:
   test-updater:
     name: Test Updater
     needs: [check-if-docker-build, run-docker-build]
-    if: |
-      !cancelled() &&
-      needs.check-if-docker-build.result == 'success' &&
-      (needs.run-docker-build.result == 'success' || needs.run-docker-build.result == 'skipped')
+    if: false # TEMPORARY (tmp/ci-targz-10747 only)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -429,6 +432,7 @@ jobs:
           name: updater
 
   test-snap:
+    if: false # TEMPORARY (tmp/ci-targz-10747 only)
     name: Test Snap (${{ matrix.core }})
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -510,10 +514,7 @@ jobs:
   test-flatpak:
     name: Test Flatpak
     needs: [check-if-docker-build, run-docker-build]
-    if: |
-      !cancelled() &&
-      needs.check-if-docker-build.result == 'success' &&
-      (needs.run-docker-build.result == 'success' || needs.run-docker-build.result == 'skipped')
+    if: false # TEMPORARY (tmp/ci-targz-10747 only)
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
@@ -615,79 +616,8 @@ jobs:
         # split into an "update" and a "signing" job. blackboxInstallTest installs with a fixed command per distro and
         # ignores PACKAGE_MANAGER_TO_TEST, so it runs once per image (rpm-install, debian-apt, archlinux-pacman,
         # appimage-install) instead of in every package-manager job.
+        # TEMPORARY (tmp/ci-targz-10747 only): only the tar.gz update
         test_config:
-          - id: archlinux-pacman
-            stem: archlinux
-            env:
-              PACKAGE_MANAGER_TO_TEST: pacman
-          - id: debian-apt
-            stem: debian
-            env:
-              PACKAGE_MANAGER_TO_TEST: apt
-          - id: debian-dpkg
-            stem: debian
-            test_files: blackboxUpdateTest,linuxUpdaterTest,blackboxUpdateLinuxNextLaunch,blackboxUpdateLinuxSignedManifest,blackboxUpdateLinuxKeyRotation
-            env:
-              PACKAGE_MANAGER_TO_TEST: dpkg
-          - id: rpm-zypper-update
-            stem: rpm
-            test_files: blackboxUpdateTest,linuxUpdaterTest,blackboxUpdateLinuxNextLaunch
-            env:
-              PACKAGE_MANAGER_TO_TEST: zypper
-          - id: rpm-zypper-signing
-            stem: rpm
-            test_files: blackboxUpdateLinuxSignedManifest,blackboxUpdateLinuxKeyRotation
-            env:
-              PACKAGE_MANAGER_TO_TEST: zypper
-          - id: rpm-dnf-update
-            stem: rpm
-            test_files: blackboxUpdateTest,linuxUpdaterTest,blackboxUpdateLinuxNextLaunch
-            env:
-              PACKAGE_MANAGER_TO_TEST: dnf
-          - id: rpm-dnf-signing
-            stem: rpm
-            test_files: blackboxUpdateLinuxSignedManifest,blackboxUpdateLinuxKeyRotation
-            env:
-              PACKAGE_MANAGER_TO_TEST: dnf
-          - id: rpm-yum-update
-            stem: rpm
-            test_files: blackboxUpdateTest,linuxUpdaterTest,blackboxUpdateLinuxNextLaunch
-            env:
-              PACKAGE_MANAGER_TO_TEST: yum
-          - id: rpm-yum-signing
-            stem: rpm
-            test_files: blackboxUpdateLinuxSignedManifest,blackboxUpdateLinuxKeyRotation
-            env:
-              PACKAGE_MANAGER_TO_TEST: yum
-          - id: rpm-rpm-update
-            stem: rpm
-            test_files: blackboxUpdateTest,linuxUpdaterTest,blackboxUpdateLinuxNextLaunch
-            env:
-              PACKAGE_MANAGER_TO_TEST: rpm
-          - id: rpm-rpm-signing
-            stem: rpm
-            test_files: blackboxUpdateLinuxSignedManifest,blackboxUpdateLinuxKeyRotation
-            env:
-              PACKAGE_MANAGER_TO_TEST: rpm
-          - id: rpm-install
-            stem: rpm
-            test_files: blackboxInstallTest
-          - id: appimage-install
-            stem: appimage
-            test_files: blackboxInstallTest
-            env:
-              RUN_APP_IMAGE_TEST: true
-          - id: appimage-update
-            stem: appimage
-            test_files: blackboxLinux__appimage
-            env:
-              RUN_APP_IMAGE_TEST: true
-          # its own job, so appimage-update stays under the 60-minute cap
-          - id: appimage-update-rules
-            stem: appimage
-            test_files: blackboxUpdateAppImageRules
-            env:
-              RUN_APP_IMAGE_TEST: true
           # the tar.gz update (TarGzUpdater), in the AppImage image, which has the libraries Electron needs
           - id: targz-update
             stem: appimage
@@ -739,7 +669,7 @@ jobs:
   merge-smart-cache:
     name: Merge smart cache and test reports
     needs: [test-linux, test-windows, test-macos, test-e2e, test-updater, test-snap, test-flatpak]
-    if: "!cancelled()"
+    if: false # TEMPORARY (tmp/ci-targz-10747 only)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
