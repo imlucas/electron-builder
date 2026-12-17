@@ -449,6 +449,9 @@ Known nits on all fleet PRs: the descriptions end with a different footer than t
 - Poll 2026-12-17T17:46Z: master moved to `cee96e5eb` (#10768, semver and tiny-async-pool update, #10757). #10733 now
   conflicts with master in `packages/app-builder-lib/src/publish/updateInfoBuilder.ts` only. Needs a master merge into
   `blockmap/write-blockmap-sha512`; waiting on the owner's OK (not covered by the push exception). No other PR changed.
+- 2026-12-17 ~21:00Z: with the owner's OK, master `cee96e5eb` merged into #10733 as `ecd8aa500` (imports conflict only:
+  kept master's `mapConcurrently` and the branch's `exists`/`UpdateFileInfo`). 10 files, 347 passed; ci:validate passed.
+  Mergeable again; description updated.
 
 ### #10758 — Proposal: test pkg, MSI and NSIS installs the way MDM tools run them
 
