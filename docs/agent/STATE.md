@@ -456,6 +456,11 @@ Known nits on all fleet PRs: the descriptions end with a different footer than t
   #10740 run 50161325254 (Win 51/1, mac 19; elevation itself not exercised, runners are admin),
   #10744 run 50161325614 (Win 58/5 incl. per-machine update cycle passed, mac 58/3; AppImage downgrade e2e not run),
   #10731 run 50161325565 (v26; Win 108, mac 108).
+- Poll 2026-12-18T18:46Z: master `ac535984b` = release v27.0.0-alpha.18 / electron-updater 7.0.0-alpha.17 (#10708).
+  Effects: (1) #10784 names 7.0.0-alpha.17 as the first electron-updater with TarGzUpdater (constant
+  TAR_GZ_UPDATER_MIN_UPDATER_RELEASE, docs, changeset, e2e range); that release shipped without it, so the floor must
+  move to the next release (alpha.18). (2) #10740 conflicts with master in website/docs/migration/v27-runtime-changes.md
+  only (it already showed mergeable=false before this poll; earlier polls missed reporting it). Both need the owner's OK.
 
 ### #10758 — Proposal: test pkg, MSI and NSIS installs the way MDM tools run them
 
